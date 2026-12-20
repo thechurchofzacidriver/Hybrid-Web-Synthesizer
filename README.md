@@ -1,0 +1,63 @@
+# CHROMA — Hybrid Web Synthesizer
+
+A zero-dependency, single-file browser synthesizer inspired by modern hybrid wavetable synths. Powered by a custom stereo **AudioWorklet** DSP engine with selectable **2× / 4× FIR oversampling**.
+
+![CHROMA preview](og.png)
+
+🎹 **Live demo:** https://thechurchofzacidriver.github.io/Hybrid-Web-Synthesizer/
+
+> Drop `index.html` into any GitHub Pages repository and it runs immediately over HTTPS—no build step, no bundler, no external libraries.
+
+## Features
+
+- **Dual Hybrid Engines + Utility**
+  - **Engine A (FM):** 6-operator phase modulation with 12 algorithms, operator feedback, envelopes, and per-engine pan.
+  - **Engine B:** Switchable **Modal** (8-partial physical resonator with draggable partial bars), **Wavetable** (band-limited mipmapped dual banks, morph, wavefold & stereo width), and **Virtual Analog** (PolyBLEP oscillators, PWM, hard sync, sub & stereo width).
+  - **Utility Engine:** White/pink noise + sub oscillator with independent pan and filter routing.
+  - **Key Modes:** Layer or Split keyboard routing.
+- **Dual Filters & Live Visualizer**
+  - `SVF`, `LADDER`, `SEM`, and `MS20` models with drive, resonance, dedicated ADSR envelopes, parallel/serial routing, and a real-time overlaid frequency-response curve.
+- **Deep Modulation System**
+  - 4 Macros, 3 LFOs (free/sync/retrig), 3 drawable **Function Generators** (ENV/LFO modes with live DSP playhead), **tempo-synced Random S&H**, click-source-to-destination quick assign, live slider modulation dots, and a 16-slot modulation matrix with curve shaping.
+  - Routable **FX targets** (`FX DIST`, `FX DELAY`, `FX REVERB`).
+- **Polyrhythmic 32-Step Sequencer & Arpeggiator**
+  - Pitch, Gate, Velocity, Tie, Probability, Ratchet, Swing, and Scale Lock.
+  - 3 modulation lanes with **independent step lengths** (`1–32` or `ALL`).
+- **Stereo FX Chain**
+  - Distortion (`TANH` / `FOLD` / `BIT`), Stereo Chorus, 4-stage Phaser, damped Ping-Pong Tape Delay with wow, and Convolution Reverb (post-FX master volume + ceiling limiter).
+- **Expression, Presets & Recording**
+  - 22 factory presets with tag filtering and live search, JSON patch import/export (with v1–v7 migration), `localStorage` user bank, live **WebM/M4A** take recorder, **Web MIDI**, **MPE**, and vertical-drag poly aftertouch on the on-screen keyboard.
+- **Tabbed Pigments-Inspired Layout**
+  - High-contrast `SYNTH` / `MOD` / `SEQ` / `FX` / `ALL` workspace tabs with live waveform and filter previews.
+
+## Keyboard Shortcuts
+
+| Key | Action |
+|---|---|
+| `A W S E D F T G Y H U J K` | Play notes |
+| `Shift` + key | Accent velocity |
+| `Z` / `X` | Octave down / up |
+| `Space` | Sequencer play / stop |
+| `1` – `4` | Switch tabs (`SYNTH`, `MOD`, `SEQ`, `FX`) |
+| `Esc` | Cancel quick-assign mode |
+
+## MIDI & MPE
+
+- **CC1:** Mod Wheel
+- **CC64:** Sustain Pedal
+- **CC74:** Slide (per-channel in MPE mode)
+- **Pitch Bend:** Global or per-note in MPE mode
+- **Poly / Channel Aftertouch:** Routable via `AT` in the matrix
+
+## Deploy on GitHub Pages
+
+1. Create a new GitHub repository and upload `index.html` and `README.md` to the root.
+2. Go to **Settings → Pages**.
+3. Under **Build and deployment**, set **Source** to `Deploy from a branch`, choose `main` and `/ (root)`, then click **Save**.
+4. Open the generated HTTPS URL (required by browsers for `AudioWorklet` and `Web MIDI`).
+
+## Browser Notes
+
+- Uses `AudioContext({ latencyHint: "playback" })` for smooth, crackle-free playback in desktop browsers and over Bluetooth audio.
+- Start with **2×** oversampling on mobile/older devices; switch to **4× HQ** on faster desktops.
+- On **iOS Safari**, make sure hardware Silent Mode is off and tap **START AUDIO** to unlock audio.
