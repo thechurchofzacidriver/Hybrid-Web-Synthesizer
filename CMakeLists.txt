@@ -48,6 +48,7 @@ target_sources(ChromaSynth
 target_compile_definitions(ChromaSynth
     PUBLIC
         JUCE_USE_CURL=0
+        JUCE_USE_WIN_WEBVIEW2_WITH_STATIC_LINKING=1
         JUCE_VST3_CAN_REPLACE_VST2=0
 )
 
