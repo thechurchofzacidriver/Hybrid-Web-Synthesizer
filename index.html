@@ -643,7 +643,64 @@ dialog .dlg-row{display:flex;gap:8px;justify-content:flex-end}
   border-color:#f0abfc;color:#fff;
   box-shadow:0 0 22px rgba(217,70,239,.38),inset 0 1px 0 rgba(255,255,255,.32);
 }
+
+/* === PHASE 1: Microtonal Tuning, MIDI Learn & WebMIDI Out === */
+.p1-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.p1-row select{flex:1;min-width:110px}
+.p1-badge{font:600 9.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;padding:4px 7px;border-radius:6px;background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.35);color:#5eead4;letter-spacing:.04em}
+.p1-badge.muted{background:rgba(148,163,184,.08);border-color:rgba(148,163,184,.25);color:#94a3b8}
+.p1-btn{font:700 9.5px/1 system-ui,sans-serif;letter-spacing:.06em;padding:5px 8px;border-radius:7px;border:1px solid rgba(139,123,255,.45);background:rgba(139,123,255,.14);color:#e2e8f0;cursor:pointer;transition:all .15s}
+.p1-btn:hover{background:rgba(139,123,255,.28);border-color:#c4b5fd}
+.p1-btn.on{background:rgba(255,46,166,.28);border-color:#f472b6;color:#fff;box-shadow:0 0 12px rgba(255,46,166,.45);animation:p1Pulse 1.1s infinite ease-in-out}
+.p1-btn.danger{border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.08);color:#fca5a5}
+.p1-btn.danger:hover{background:rgba(248,113,113,.22)}
+.p1-num{width:60px;background:rgba(10,14,24,.85);border:1px solid rgba(148,163,184,.28);color:#e8ecf4;border-radius:6px;padding:4px 6px;font:600 10.5px ui-monospace,monospace;text-align:center}
+.p1-subhead{font:700 9.5px/1 ui-monospace,monospace;letter-spacing:.08em;color:#64748b;margin:10px 0 4px;padding-top:8px;border-top:1px dashed rgba(148,163,184,.18);display:flex;justify-content:space-between;align-items:center}
+body.midi-learning input[type="range"][data-path]{cursor:crosshair;outline:1px dashed rgba(244,114,182,.55);outline-offset:2px}
+body.midi-learning input[type="range"][data-path].learning-target{outline:2px solid #ff2ea6 !important;box-shadow:0 0 14px rgba(255,46,166,.7) !important}
+@keyframes p1Pulse{0%,100%{opacity:1}50%{opacity:.68}}
+.midi-out-row{display:flex;gap:5px;align-items:center;margin-top:6px}
+.midi-out-row select{background:rgba(10,14,24,.85);border:1px solid rgba(148,163,184,.25);color:#e8ecf4;border-radius:6px;padding:3px 5px;font:600 10px ui-monospace,monospace}
+.midi-out-row select.out-dev{flex:1;min-width:0}
+
+
+/* === PHASE 2: Custom WT Draw/Import, Preset Morphing & Song Mode === */
+.wt-tools{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:5px}
+.wt-tools select{background:rgba(10,14,24,.85);border:1px solid rgba(45,212,191,.35);color:#e8ecf4;border-radius:6px;padding:3px 5px;font:600 9.5px ui-monospace,monospace}
+#wtCanvas.wt-drawing{cursor:crosshair;outline:1.5px solid #2dd4bf;box-shadow:0 0 14px rgba(45,212,191,.45)}
+.morph-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 2px;padding:7px 11px;border-radius:10px;background:rgba(12,17,30,.72);border:1px solid rgba(139,123,255,.28)}
+.morph-bar .m-lbl{font:700 9.5px/1 ui-monospace,monospace;letter-spacing:.1em;color:#a78bfa}
+.morph-bar select{background:rgba(10,14,24,.9);border:1px solid rgba(148,163,184,.28);color:#e8ecf4;border-radius:6px;padding:3px 6px;font:600 10px ui-monospace,monospace;max-width:130px}
+.morph-bar input[type="range"]{flex:1;min-width:120px;accent-color:#c084fc}
+.morph-pct{font:700 10px ui-monospace,monospace;color:#f0abfc;min-width:34px;text-align:right}
+.song-bar{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;padding:9px 11px;border-radius:10px;background:rgba(12,17,30,.72);border:1px solid rgba(45,212,191,.28)}
+.song-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.song-slot{font:700 10px/1 ui-monospace,monospace;padding:5px 9px;border-radius:7px;border:1px solid rgba(148,163,184,.3);background:rgba(20,27,45,.85);color:#cbd5e1;cursor:pointer;transition:all .15s}
+.song-slot:hover{border-color:#2dd4bf;color:#fff}
+.song-slot.has{border-color:rgba(45,212,191,.6);color:#5eead4;background:rgba(45,212,191,.12)}
+.song-slot.active{background:rgba(45,212,191,.3);border-color:#5eead4;color:#fff;box-shadow:0 0 10px rgba(45,212,191,.4)}
+.song-chain{display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-height:22px}
+.chain-pill{font:700 9.5px/1 ui-monospace,monospace;padding:4px 7px;border-radius:99px;background:rgba(139,123,255,.18);border:1px solid rgba(139,123,255,.45);color:#ddd6fe;cursor:pointer}
+.chain-pill.playing{background:rgba(255,46,166,.35);border-color:#f472b6;color:#fff;box-shadow:0 0 10px rgba(255,46,166,.5)}
+
+
+/* === PHASE 3: Stem Rendering, XY Pad / MPE Ribbon & PWA === */
+.xy-wrap{margin:6px 0 8px;padding:8px 11px;border-radius:11px;background:rgba(10,14,26,.82);border:1px solid rgba(45,212,191,.3)}
+.xy-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.xy-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.xy-controls select{background:rgba(10,14,24,.9);border:1px solid rgba(148,163,184,.28);color:#e8ecf4;border-radius:6px;padding:3px 6px;font:600 9.5px ui-monospace,monospace}
+.xy-stage{position:relative;margin-top:8px;height:148px;border-radius:9px;overflow:hidden;border:1px solid rgba(45,212,191,.4);background:radial-gradient(circle at 50% 50%,rgba(45,212,191,.09),rgba(6,8,15,.95));touch-action:none;cursor:crosshair}
+.xy-stage canvas{display:block;width:100%;height:100%}
+.xy-stage.hidden{display:none}
+.btn.stems{border-color:rgba(45,212,191,.5);color:#5eead4;background:rgba(45,212,191,.1)}
+.btn.stems:hover{background:rgba(45,212,191,.22);color:#fff}
+
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#06080f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CHROMA">
 </head>
 <body>
 <div class="bg" aria-hidden="true"><div class="aurora a1"></div><div class="aurora a2"></div><div class="gridlines"></div><div class="grain"></div></div>
@@ -700,7 +757,16 @@ dialog .dlg-row{display:flex;gap:8px;justify-content:flex-end}
     </div>
   </section>
 
-  <nav class="tabs" id="tabBar" role="tablist" aria-label="Workspace views">
+  <section class="morph-bar" id="morphBar" aria-label="Preset Morphing">
+    <span class="m-lbl">MORPH A↔B</span>
+    <select id="morphSelA" aria-label="Morph preset A"></select>
+    <button type="button" class="p1-btn" id="morphSnapA" title="Snapshot current state into slot A">SNAP A</button>
+    <input type="range" id="morphSlider" min="0" max="1" step="0.005" value="0" aria-label="Morph amount">
+    <span class="morph-pct" id="morphPct">0%</span>
+    <button type="button" class="p1-btn" id="morphSnapB" title="Snapshot current state into slot B">SNAP B</button>
+    <select id="morphSelB" aria-label="Morph preset B"></select>
+  </section>
+    <nav class="tabs" id="tabBar" role="tablist" aria-label="Workspace views">
     <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="synth"><span class="tdot"></span>SYNTH <kbd>1</kbd></button>
     <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="mod"><span class="tdot"></span>MOD <kbd>2</kbd></button>
     <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="seq"><span class="tdot"></span>SEQ <kbd>3</kbd></button>
@@ -733,6 +799,20 @@ dialog .dlg-row{display:flex;gap:8px;justify-content:flex-end}
     </section>
     <section class="panel p-seq" aria-label="Step sequencer">
       <div class="panel-head"><h2>SEQUENCER</h2><span class="sub">PITCH · GATE · VEL · TIE · PROB · RATCHET + 3 MOD LANES</span></div>
+      <div class="song-bar" id="songBar" aria-label="Song Mode and Pattern Chaining">
+        <div class="song-row">
+          <button type="button" class="p1-btn" id="songModeBtn" title="Toggle Song Mode pattern chaining">SONG: OFF</button>
+          <span class="p1-badge muted" id="songPosBadge">PAT —</span>
+          <button type="button" class="song-slot" data-pslot="0">P1</button>
+          <button type="button" class="song-slot" data-pslot="1">P2</button>
+          <button type="button" class="song-slot" data-pslot="2">P3</button>
+          <button type="button" class="song-slot" data-pslot="3">P4</button>
+          <button type="button" class="p1-btn" id="songSaveBtn" title="Save current SEQ + DRUM pattern to active slot">SAVE → SLOT</button>
+          <button type="button" class="p1-btn" id="songAddChainBtn" title="Append active slot to chain">+ CHAIN</button>
+          <button type="button" class="p1-btn danger" id="songClearChainBtn" title="Clear song chain">CLR</button>
+        </div>
+        <div class="song-chain" id="songChainList"><span class="p1-badge muted">Click P1–P4 then + CHAIN to arrange</span></div>
+      </div>
       <div class="seq-top">
         <button class="btn play" id="seqPlay"><span class="tri"></span><span id="seqPlayLabel">PLAY</span></button>
         <div class="ctl"><div class="ctl-head"><label>TEMPO</label><span style="display:flex;align-items:center;gap:5px"><button type="button" class="btn tap" id="tapTempoBtn" title="Tap tempo">TAP</button><output data-out="seq.bpm"></output></span></div><div class="range-wrap"><input type="range" data-path="seq.bpm" data-fmt="bpm" min="40" max="220" step="1"></div></div>
@@ -777,6 +857,7 @@ dialog .dlg-row{display:flex;gap:8px;justify-content:flex-end}
           <button type="button" class="btn" id="midiExportBtn">EXPORT .MID ↓</button>
           <select id="wavBarsSel" aria-label="WAV bars"><option value="1">1 BAR</option><option value="2" selected>2 BARS</option><option value="4">4 BARS</option><option value="8">8 BARS</option></select>
           <button type="button" class="btn wav" id="wavExportBtn"><span class="dotr" style="width:7px;height:7px;border-radius:50%;background:currentColor"></span><span id="wavExportLbl">RENDER WAV</span></button>
+          <button type="button" class="btn stems" id="stemsExportBtn" title="Export 3 separate synced WAV stems: Synth+FX, Drums, and Master"><span id="stemsExportLbl">RENDER STEMS (3×)</span></button>
         </div>
         <div class="midi-info" id="midiInfo">Import a Standard MIDI File (.mid) to audition any track through CHROMA, send its notes to the sequencer, or render uncompressed 16-bit stereo WAV.</div>
       </div>
@@ -837,6 +918,16 @@ dialog .dlg-row{display:flex;gap:8px;justify-content:flex-end}
         <div>
           <div class="ctl-head" style="margin-bottom:4px"><label id="ebVizLabel">WAVE / PARTIALS</label></div>
           <canvas class="viz-box" id="wtCanvas" width="320" height="78" aria-label="Engine B waveform preview"></canvas>
+          <div class="wt-tools" id="wtTools">
+            <button type="button" class="p1-btn" id="wtDrawBtn" title="Draw custom waveform directly on canvas">DRAW</button>
+            <button type="button" class="p1-btn" id="wtWavBtn" title="Import .WAV file as custom wavetable">IMPORT .WAV ↑</button>
+            <input type="file" id="wtWavInput" accept=".wav,.mp3,.ogg,.flac,.m4a,audio/*" hidden>
+            <select id="wtBankSel" aria-label="Wavetable bank" title="Target bank">
+              <option value="0">BANK A</option>
+              <option value="1">BANK B</option>
+            </select>
+            <button type="button" class="p1-btn danger" id="wtResetBtn" title="Reset custom wavetable">RESET</button>
+          </div>
           <svg class="partials" id="partials" viewBox="0 0 200 74" preserveAspectRatio="none" aria-label="Modal partial levels"></svg>
           <p class="engine-info" id="engbInfo">ENGINE B: OFF</p>
         </div>
@@ -907,6 +998,16 @@ dialog .dlg-row{display:flex;gap:8px;justify-content:flex-end}
           <div class="ctl"><div class="ctl-head"><label>KEY SCALE</label></div>
             <select id="scaleType" aria-label="Scale type"></select></div>
           <div class="ctl"><div class="ctl-head"><label>ROOT</label></div><select id="scaleRoot" aria-label="Scale root"></select></div>
+          <div class="p1-subhead"><span>TUNING · MICROTONAL (.SCL)</span><span class="p1-badge" id="tuningBadge">12-TET</span></div>
+          <div class="p1-row">
+            <select id="tuningPreset" aria-label="Tuning preset"></select>
+            <input type="number" class="p1-num" id="tuningA4" min="400" max="480" step="0.5" value="440" title="Reference pitch A4 (Hz)" aria-label="A4 reference Hz">
+          </div>
+          <div class="p1-row">
+            <button type="button" class="p1-btn" id="sclImportBtn" title="Import Scala .scl tuning file">IMPORT .SCL ↑</button>
+            <input type="file" id="sclFileInput" accept=".scl,.txt" hidden>
+            <span class="p1-badge muted" id="tuningInfo">12 steps/oct</span>
+          </div>
           <div class="ctl"><div class="ctl-head"><label>CHORD MODE</label></div><div class="seg wrap4" data-path="scale.chord"><button type="button" data-val="off">OFF</button><button type="button" data-val="oct">OCT</button><button type="button" data-val="fifth">5TH</button><button type="button" data-val="triad">TRIAD</button><button type="button" data-val="seventh">7TH</button><button type="button" data-val="sus4">SUS4</button><button type="button" data-val="stack">STACK</button><button type="button" data-val="quartal">4THS</button></div></div>
         </div>
         <div>
@@ -943,6 +1044,20 @@ dialog .dlg-row{display:flex;gap:8px;justify-content:flex-end}
       <div class="gr-row"><span class="lbl">DSP CPU</span><div class="gr-track"><div class="cpu-fill" id="cpuFill"></div></div><span class="gr-val" id="cpuVal">0%</span></div>
       <div class="gr-row"><span class="lbl">LIMITER</span><div class="gr-track"><div class="gr-fill" id="grFill"></div></div><span class="gr-val"></span></div>
       <div class="midi-chip" id="midiChip">MIDI: —</div>
+      <div class="p1-subhead"><span>MIDI LEARN &amp; OUT</span><span class="p1-badge muted" id="midiMapCount">MAP: 0</span></div>
+      <div class="p1-row">
+        <button type="button" class="p1-btn" id="midiLearnBtn" title="Click, select any slider, then move a hardware MIDI CC knob">LEARN</button>
+        <button type="button" class="p1-btn danger" id="midiClearMapBtn" title="Clear all MIDI CC mappings">CLEAR</button>
+      </div>
+      <div class="midi-out-row">
+        <select class="out-dev" id="midiOutSelect" aria-label="MIDI Output Device"><option value="">OUT: OFF</option></select>
+        <select id="midiOutCh" aria-label="MIDI Output Channel" title="MIDI Out Channel">
+          <option value="0">CH 1</option><option value="1">CH 2</option><option value="2">CH 3</option><option value="3">CH 4</option>
+          <option value="4">CH 5</option><option value="5">CH 6</option><option value="6">CH 7</option><option value="7">CH 8</option>
+          <option value="8">CH 9</option><option value="9">CH 10</option><option value="10">CH 11</option><option value="11">CH 12</option>
+          <option value="12">CH 13</option><option value="13">CH 14</option><option value="14">CH 15</option><option value="15">CH 16</option>
+        </select>
+      </div>
     </section>
 
     <section class="panel p-fx" aria-label="Effects">
@@ -983,6 +1098,42 @@ dialog .dlg-row{display:flex;gap:8px;justify-content:flex-end}
       <div class="oct"><button id="octDown" aria-label="Octave down">−</button><span id="octLabel">OCT 3</span><button id="octUp" aria-label="Octave up">+</button></div>
       <span class="arp-ind" id="arpInd">ARP OFF</span>
       <div class="hint"><b>A–K</b> PLAY · <b>SHIFT</b> ACCENT · <b>Z/X</b> OCT · <b>SPACE</b> SEQ · DRAG ON KEY = AFTERTOUCH</div>
+    </div>
+    <div class="xy-wrap" id="xyWrap">
+      <div class="xy-head">
+        <div class="xy-controls">
+          <button type="button" class="p1-btn" id="xyToggleBtn">XY / MPE PAD</button>
+          <button type="button" class="p1-btn" id="xyModeBtn" title="Switch between XY Mod Pad and continuous MPE Pitch Ribbon">MODE: XY</button>
+          <span class="p1-badge" id="xyReadout">X: 50% · Y: 50%</span>
+        </div>
+        <div class="xy-controls" id="xyAssignRow">
+          <label style="font:600 9px ui-monospace,monospace;color:#64748b">X→</label>
+          <select id="xyTargetX" aria-label="XY Pad X target">
+            <option value="filter.cutoff">F1 Cutoff</option>
+            <option value="filter.q">F1 Reso</option>
+            <option value="engB.wt.pos">WT Pos</option>
+            <option value="engB.wt.morph">WT Morph</option>
+            <option value="macro0">Macro 1</option>
+            <option value="macro1">Macro 2</option>
+            <option value="fx.delay.mix">Delay Mix</option>
+            <option value="fx.reverb.mix">Reverb Mix</option>
+          </select>
+          <label style="font:600 9px ui-monospace,monospace;color:#64748b">Y→</label>
+          <select id="xyTargetY" aria-label="XY Pad Y target">
+            <option value="filter.q">F1 Reso</option>
+            <option value="filter.cutoff">F1 Cutoff</option>
+            <option value="filter.drive">F1 Drive</option>
+            <option value="engB.wt.fold">WT Fold</option>
+            <option value="slide">Slide / CC74</option>
+            <option value="at">Aftertouch</option>
+            <option value="macro2">Macro 3</option>
+            <option value="macro3">Macro 4</option>
+          </select>
+        </div>
+      </div>
+      <div class="xy-stage hidden" id="xyStage">
+        <canvas id="xyCanvas" width="900" height="148" aria-label="Touch XY Pad and MPE Ribbon"></canvas>
+      </div>
     </div>
     <div class="keys" id="keys"></div>
   </section>
@@ -1079,6 +1230,8 @@ const DEFAULTS={
   mix:{mode:"layer",split:60},
   scale:{type:"pentaMin",root:9,chord:"off"},
   mpe:{on:false,range:48},
+  tuning:{preset:"12tet",root:9,a4:440,name:"12-TET",cents:null},
+  midiMap:{},
   filter:{model:"svf",type:"lowpass",cutoff:2400,q:1.2,drive:.15,depth:0,env:{a:.005,d:.3,s:1,r:.3}},
   filter2:{model:"svf",type:"lowpass",cutoff:9000,q:.8,drive:.1,depth:0,env:{a:.005,d:.4,s:.8,r:.4}},
   froute:"parallel",
@@ -1278,6 +1431,28 @@ class FM extends AudioWorkletProcessor{
     else if(m.type==='at'){if(m.note<0)this.globalAt=m.v;else{for(var ai=0;ai<this.voices.length;ai++){var av=this.voices[ai];if(av.on&&av.note===m.note)av.at=m.v;}}}
     else if(m.type==='slide'){if(m.note<0)this.globalSlide=m.v;else{for(var si=0;si<this.voices.length;si++){var sv=this.voices[si];if(sv.on&&sv.note===m.note)sv.slide=m.v;}}}
     else if(m.type==='os')this.setOS(m.v);
+    else if(m.type==='tuning'){this.tuningTable=Array.isArray(m.table)&&m.table.length===128?m.table:null;}
+    else if(m.type==='customWT'){
+      if(m.reset){this.buildTables();}
+      else if(Array.isArray(m.wave)&&m.wave.length===this.TN){
+        var bk=m.bank?1:0,sh=clamp(m.slot|0,0,7);
+        var base=new Float32Array(this.TN+1),mx=0;
+        for(var wi=0;wi<this.TN;wi++){var v=m.wave[wi];base[wi]=v;var ab=Math.abs(v);if(ab>mx)mx=ab;}
+        if(mx>1e-5)for(var wn=0;wn<this.TN;wn++)base[wn]=base[wn]/mx*.92;
+        base[this.TN]=base[0];
+        for(var bd=0;bd<this.bands;bd++){
+          if(bd===0){this.tables[bk][sh][bd]=base;}
+          else{
+            // Gentle box-smooth for higher pitch mipmap bands to reduce aliasing
+            var prev=this.tables[bk][sh][bd-1],sm=new Float32Array(this.TN+1);
+            for(var si=0;si<this.TN;si++){
+              sm[si]=(prev[(si-1+this.TN)%this.TN]+prev[si]*2+prev[(si+1)%this.TN])*.25;
+            }
+            sm[this.TN]=sm[0];this.tables[bk][sh][bd]=sm;
+          }
+        }
+      }
+    }
   }
   drain(){
     var t=currentTime;
@@ -1333,7 +1508,7 @@ class FM extends AudioWorkletProcessor{
     if(act>=MAX_ACTIVE){var old=null;for(i=0;i<this.voices.length;i++){v=this.voices[i];if(v.on&&!v.rel&&(!old||v.age<old.age))old=v;}if(old)this.release(old,.01);}
     var slot=null;for(i=0;i<this.voices.length;i++){if(!this.voices[i].on){slot=this.voices[i];break;}}
     if(!slot){var o2=null;for(i=0;i<this.voices.length;i++){v=this.voices[i];if(v.rel&&(!o2||v.age<o2.age))o2=v;}slot=o2||this.voices[0];}
-    var f=440*Math.pow(2,(note-69)/12),lg=Math.log2(f);
+    var f=(this.tuningTable&&this.tuningTable.length===128)?this.tuningTable[note<0?0:(note>127?127:note)]:440*Math.pow(2,(note-69)/12),lg=Math.log2(Math.max(1e-3,f));
     var A=this.algos[p.algo]||this.algos[1];
     slot.on=true;slot.rel=false;slot.seq=!!fromSeq;slot.note=note;slot.vel=vel;slot.age=++this.age;slot.algo=p.algo;
     slot.logF=(p.glide>0.004&&this.lastLogF!=null)?this.lastLogF:lg;slot.tLogF=lg;this.lastLogF=lg;
@@ -1606,6 +1781,7 @@ function buildMainChain(){
   scopeBuf=new Uint8Array(analyser.fftSize);freqBuf=new Uint8Array(analyser.frequencyBinCount);
   fx=buildFX();
   fxInput.connect(fx.dist.input);fx.dist.output.connect(fx.chorus.input);fx.chorus.output.connect(fx.phaser.input);
+  drumBus=actx.createGain();drumBus.gain.value=1;drumBus.connect(masterGain);
   fx.phaser.output.connect(fx.delay.input);fx.delay.output.connect(fx.reverb.input);fx.reverb.output.connect(masterGain);masterGain.connect(limiter);
   limiter.connect(analyser);analyser.connect(actx.destination);
   applyFxAll();actx.onstatechange=updateStatus;
@@ -1713,8 +1889,8 @@ store.subscribe("*",path=>{
 });
 
 /* note routing */
-function rawNoteOn(note,vel,seq){ensureAudio();post({type:"on",note,vel,t:seq||0});lastNote=note;refreshNoteInfo();}
-function rawNoteOff(note,t){post({type:"off",note,t:t||0});}
+function rawNoteOn(note,vel,seq){ensureAudio();post({type:"on",note,vel,t:seq||0});sendMidiOutNoteOn(note,vel,seq||0);lastNote=note;refreshNoteInfo();}
+function rawNoteOff(note,t){post({type:"off",note,t:t||0});sendMidiOutNoteOff(note,t||0);}
 function addSrc(n,src){if(!heldSources.has(n))heldSources.set(n,new Set());heldSources.get(n).add(src);}
 function delSrc(n,src){const s=heldSources.get(n);if(!s)return true;s.delete(src);if(s.size===0){heldSources.delete(n);return true;}return false;}
 function pressNote(note,src,vel){
@@ -1735,7 +1911,7 @@ function releaseNote(note,src){
       else rawNoteOff(n);}
     updateKeyVisual(n);});
 }
-function allNotesOff(){stopArpClock();post({type:"allOff"});
+function allNotesOff(){stopArpClock();post({type:"allOff"});sendMidiOutAllOff();
   heldSources.clear();heldVel.clear();srcNotes.clear();sustained.clear();arpHeld.clear();keyHeld.clear();pointerNotes.clear();chNote.clear();
   noteToEl.forEach(el=>{el.classList.remove("pressed");el.setAttribute("aria-pressed","false");});refreshNoteInfo();}
 /* arp */
@@ -1784,6 +1960,7 @@ function seqSchedule(){
     scheduleStep(seqCurStep,seqNextTime);
     seqNextTime+=seqStepDur();
     seqCurStep=(seqCurStep+1)%Math.max(1,S("seq.steps"));
+    if(seqCurStep===0&&typeof onSongLoopBoundary==="function")onSongLoopBoundary();
   }
 }
 function scheduleStep(i,t){
@@ -1837,6 +2014,7 @@ async function initMIDI(){if(midiInited)return;midiInited=true;
   if(!navigator.requestMIDIAccess){midiChip.textContent="MIDI: N/A";return;}
   try{midiAccess=await navigator.requestMIDIAccess();bindMIDI();midiAccess.onstatechange=bindMIDI;}catch(e){midiChip.textContent="MIDI: BLOCKED";}}
 function bindMIDI(){if(!midiAccess)return;let n=0;midiAccess.inputs.forEach(inp=>{n++;inp.onmidimessage=onMIDI;});
+  refreshMidiOutputs();
   midiChip.textContent=n?("MIDI: "+n+" IN"+(S("mpe.on")?" · MPE":"")):"MIDI: —";midiChip.classList.toggle("on",n>0);}
 function onMIDI(e){
   const d=e.data,st=d[0],d1=d[1],d2=d[2],cmd=st&0xf0,ch=st&0x0f,mpe=S("mpe.on");
@@ -1848,6 +2026,7 @@ function onMIDI(e){
   else if(cmd===0xb0&&d1===1)post({type:"wheel",v:d2/127});
   else if(cmd===0xb0&&d1===74){const v=d2/127;
     if(mpe&&ch>0){const n=chNote.get(ch);post({type:"slide",note:n==null?-1:n,v});}else post({type:"slide",note:-1,v});}
+  else if(cmd===0xb0&&d1!==1&&d1!==64&&d1!==74&&handleMidiCCLearnOrApply(d1,d2))return;
   else if(cmd===0xb0&&d1===64){pedalDown=d2>=64;
     if(!pedalDown){sustained.forEach(n=>{if(!heldSources.has(n))rawNoteOff(n);});sustained.clear();}}
   else if(cmd===0xa0)post({type:"at",note:d1,v:d2/127});
@@ -2558,7 +2737,7 @@ function drawEngBViz(){
     const ph=x/(W-1);let y=0;
     if(t==="wt"){
       const pos=S("engB.wt.pos"),morph=S("engB.wt.morph"),fold=S("engB.wt.fold");
-      const a=wtSample(0,pos,ph),b=wtSample(1,pos,ph);
+      const a=getCustomWTSample(0,pos,ph)??wtSample(0,pos,ph),b=getCustomWTSample(1,pos,ph)??wtSample(1,pos,ph);
       y=a+(b-a)*morph;
       if(fold>0){const g=1+fold*3;y=y*g;y=Math.abs(((y+1)%4+4)%4-2)-1;}
     }else if(t==="va"){
@@ -2750,7 +2929,7 @@ function getDrumNoise(){
 }
 function trigDrum(id,t){
   if(!actx||!masterGain||drumVol<=0.001)return;
-  const dest=masterGain,v=drumVol;
+  const dest=drumBus||masterGain,v=drumVol;
   if(id==="kick"){
     const o=actx.createOscillator(),g=actx.createGain();
     o.type="sine";o.frequency.setValueAtTime(145,t);o.frequency.exponentialRampToValueAtTime(42,t+0.12);
@@ -3028,6 +3207,724 @@ function bindMidiIO(){
   });
 }
 
+
+/* === PHASE 1 ENGINE: Microtonal Scala (.scl), MIDI Learn & WebMIDI Out === */
+const TUNING_PRESETS = {
+  "12tet":  { name: "12-TET (Equal)",      cents: [100,200,300,400,500,600,700,800,900,1000,1100,1200] },
+  "just":   { name: "Just Intonation",     cents: [111.73,203.91,315.64,386.31,498.04,590.22,701.96,813.69,884.36,1017.6,1088.27,1200] },
+  "pyth":   { name: "Pythagorean",         cents: [90.22,203.91,294.13,407.82,498.04,611.73,701.96,792.18,905.87,996.09,1109.78,1200] },
+  "shur":   { name: "Dastgah Shur",        cents: [135,204,300,404,498,602,702,800,902,1000,1102,1200] },
+  "rast":   { name: "Maqam Rast",          cents: [204,350,498,702,906,1050,1200] },
+  "segah":  { name: "Dastgah Segah",       cents: [150,260,350,500,650,760,900,1050,1200] },
+  "19tet":  { name: "19-TET",              cents: Array.from({length:19},(_,i)=>((i+1)*1200)/19) },
+  "24tet":  { name: "24-TET (Quarter)",    cents: Array.from({length:24},(_,i)=>((i+1)*1200)/24) },
+  "bp":     { name: "Bohlen-Pierce",       cents: Array.from({length:13},(_,i)=>((i+1)*1901.955)/13) }
+};
+
+function parseSCL(text){
+  const lines = text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l.length>0 && !l.startsWith("!"));
+  if(lines.length < 2) throw new Error("Invalid .scl file");
+  const desc = lines[0].slice(0,32) || "Custom Scala";
+  const count = parseInt(lines[1], 10);
+  if(!isFinite(count) || count < 1 || count > 128) throw new Error("Bad note count in .scl");
+  const cents = [];
+  for(let i = 2; i < lines.length && cents.length < count; i++){
+    const tok = lines[i].split(/\s+/)[0];
+    if(tok.includes(".")){
+      const c = parseFloat(tok);
+      if(isFinite(c)) cents.push(c);
+    } else if(tok.includes("/")){
+      const [n,d] = tok.split("/").map(Number);
+      if(n>0 && d>0) cents.push(1200 * Math.log2(n/d));
+    } else {
+      const r = parseFloat(tok);
+      if(r>0) cents.push(1200 * Math.log2(r));
+    }
+  }
+  if(!cents.length) throw new Error("No valid intervals found in .scl");
+  return { name: desc, cents };
+}
+
+function buildTuningTable(centsArr, a4, rootPc){
+  if(!Array.isArray(centsArr) || !centsArr.length) return null;
+  const period = centsArr[centsArr.length - 1] || 1200;
+  const N = centsArr.length;
+  const table = new Array(128);
+  const refNote = 69; // A4
+  const rootNote = 60 + ((rootPc % 12) + 12) % 12;
+  const refFreq = (a4 || 440) * Math.pow(2, (rootNote - refNote) / 12);
+  for(let m = 0; m < 128; m++){
+    const rel = m - rootNote;
+    const oct = Math.floor(rel / N);
+    const deg = ((rel % N) + N) % N;
+    const c = deg === 0 ? 0 : centsArr[deg - 1];
+    table[m] = refFreq * Math.pow(2, (oct * period + c) / 1200);
+  }
+  return table;
+}
+
+function applyTuningToWorklet(){
+  const t = S("tuning") || DEFAULTS.tuning;
+  const presetObj = TUNING_PRESETS[t.preset];
+  const cents = (t.preset === "custom" && Array.isArray(t.cents)) ? t.cents : (presetObj ? presetObj.cents : null);
+  const table = (t.preset === "12tet" || !cents) ? null : buildTuningTable(cents, t.a4 || 440, S("scale.root") ?? 9);
+  post({ type: "tuning", table });
+  const badge = $("tuningBadge"), info = $("tuningInfo");
+  if(badge) badge.textContent = (t.name || t.preset || "12-TET").toUpperCase().slice(0,18);
+  if(info) info.textContent = cents ? (cents.length + " steps/per · " + (t.a4||440) + "Hz") : "12 steps/oct";
+}
+
+function bindTuningUI(){
+  const sel = $("tuningPreset"), a4El = $("tuningA4"), impBtn = $("sclImportBtn"), fileIn = $("sclFileInput");
+  if(!sel) return;
+  sel.innerHTML = Object.entries(TUNING_PRESETS).map(([k,v])=>'<option value="'+k+'">'+v.name+'</option>').join("") + '<option value="custom">Custom (.scl)</option>';
+  const syncUI = ()=>{
+    const t = S("tuning") || DEFAULTS.tuning;
+    sel.value = t.preset || "12tet";
+    if(a4El) a4El.value = t.a4 || 440;
+    applyTuningToWorklet();
+  };
+  sel.addEventListener("change", ()=>{
+    const k = sel.value;
+    if(k === "custom" && !Array.isArray(S("tuning.cents"))){ fileIn.click(); return; }
+    const nm = k === "custom" ? (S("tuning.name") || "Custom") : (TUNING_PRESETS[k]?.name || k);
+    store.set("tuning.preset", k); store.set("tuning.name", nm);
+    applyTuningToWorklet(); toast("TUNING → " + nm);
+  });
+  if(a4El) a4El.addEventListener("change", ()=>{
+    const v = clamp(parseFloat(a4El.value)||440, 400, 480);
+    a4El.value = v; store.set("tuning.a4", v); applyTuningToWorklet();
+  });
+  if(impBtn) impBtn.addEventListener("click", ()=>fileIn.click());
+  if(fileIn) fileIn.addEventListener("change", async ()=>{
+    const f = fileIn.files && fileIn.files[0]; if(!f) return;
+    try{
+      const parsed = parseSCL(await f.text());
+      store.set("tuning.preset", "custom");
+      store.set("tuning.name", parsed.name);
+      store.set("tuning.cents", parsed.cents);
+      syncUI();
+      toast("SCALA LOADED · " + parsed.name + " (" + parsed.cents.length + ")");
+    }catch(err){ toast("SCALA ERROR: " + err.message, "err"); }
+    fileIn.value = "";
+  });
+  store.subscribe("*", p=>{ if(p==="*"||p.startsWith("tuning")||p==="scale.root") syncUI(); });
+  syncUI();
+}
+
+/* === MIDI Learn (CC Mapping) & WebMIDI Output === */
+const MIDI_MAP_LS = "chroma_midi_map_v1";
+let midiLearnArmed = false, midiLearnTarget = null, midiOutPort = null;
+
+function getMidiMap(){
+  const m = S("midiMap");
+  return (m && typeof m === "object") ? m : {};
+}
+function saveMidiMap(map){
+  store.set("midiMap", map);
+  try{ localStorage.setItem(MIDI_MAP_LS, JSON.stringify(map)); }catch(e){}
+  updateMidiMapBadge();
+}
+function updateMidiMapBadge(){
+  const el = $("midiMapCount");
+  if(!el) return;
+  const n = Object.keys(getMidiMap()).length;
+  el.textContent = "MAP: " + n;
+  el.classList.toggle("muted", n === 0);
+}
+function handleMidiCCLearnOrApply(cc, val){
+  const ccKey = String(cc);
+  if(midiLearnArmed && midiLearnTarget){
+    const el = midiLearnTarget;
+    const path = el.dataset.path;
+    const min = parseFloat(el.min ?? 0), max = parseFloat(el.max ?? 1);
+    const map = Object.assign({}, getMidiMap());
+    map[ccKey] = { path, min, max };
+    saveMidiMap(map);
+    el.classList.remove("learning-target");
+    midiLearnTarget = null;
+    midiLearnArmed = false;
+    document.body.classList.remove("midi-learning");
+    const btn = $("midiLearnBtn"); if(btn){ btn.classList.remove("on"); btn.textContent = "LEARN"; }
+    toast("MIDI CC " + cc + " → " + path);
+    return true;
+  }
+  const entry = getMidiMap()[ccKey];
+  if(entry && entry.path){
+    const norm = val / 127;
+    const v = entry.min + norm * (entry.max - entry.min);
+    const inp = document.querySelector('input[type="range"][data-path="' + entry.path + '"]');
+    if(inp){
+      inp.value = v;
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+    } else {
+      store.set(entry.path, v);
+    }
+    return true;
+  }
+  return false;
+}
+
+function refreshMidiOutputs(){
+  const sel = $("midiOutSelect"); if(!sel || !midiAccess) return;
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">OUT: OFF</option>';
+  midiAccess.outputs.forEach(out=>{
+    const opt = document.createElement("option");
+    opt.value = out.id; opt.textContent = "OUT: " + (out.name || out.id).slice(0,22);
+    sel.appendChild(opt);
+  });
+  if(prev && midiAccess.outputs.has(prev)){ sel.value = prev; midiOutPort = midiAccess.outputs.get(prev); }
+  else { midiOutPort = null; }
+}
+
+function getMidiOutCh(){ const el = $("midiOutCh"); return el ? (parseInt(el.value,10)||0) : 0; }
+function sendMidiOutNoteOn(note, vel, absAudioTime){
+  if(!midiOutPort) return;
+  try{
+    const ch = getMidiOutCh(), v = clamp(Math.round(vel * 127), 1, 127);
+    const delayMs = (absAudioTime && actx) ? Math.max(0, (absAudioTime - actx.currentTime) * 1000) : 0;
+    midiOutPort.send([0x90 + ch, note & 127, v], performance.now() + delayMs);
+  }catch(e){}
+}
+function sendMidiOutNoteOff(note, absAudioTime){
+  if(!midiOutPort) return;
+  try{
+    const ch = getMidiOutCh();
+    const delayMs = (absAudioTime && actx) ? Math.max(0, (absAudioTime - actx.currentTime) * 1000) : 0;
+    midiOutPort.send([0x80 + ch, note & 127, 0], performance.now() + delayMs);
+  }catch(e){}
+}
+function sendMidiOutAllOff(){
+  if(!midiOutPort) return;
+  try{ midiOutPort.send([0xB0 + getMidiOutCh(), 123, 0]); }catch(e){}
+}
+
+function bindMidiLearnAndOut(){
+  // Restore saved mappings if patch has none
+  try{
+    const saved = JSON.parse(localStorage.getItem(MIDI_MAP_LS) || "{}");
+    if(saved && typeof saved === "object" && Object.keys(getMidiMap()).length === 0 && Object.keys(saved).length > 0){
+      store.set("midiMap", saved);
+    }
+  }catch(e){}
+  const learnBtn = $("midiLearnBtn"), clearBtn = $("midiClearMapBtn"), outSel = $("midiOutSelect");
+  if(learnBtn) learnBtn.addEventListener("click", ()=>{
+    midiLearnArmed = !midiLearnArmed;
+    document.body.classList.toggle("midi-learning", midiLearnArmed);
+    learnBtn.classList.toggle("on", midiLearnArmed);
+    learnBtn.textContent = midiLearnArmed ? "CLICK SLIDER…" : "LEARN";
+    if(!midiLearnArmed && midiLearnTarget){ midiLearnTarget.classList.remove("learning-target"); midiLearnTarget = null; }
+    if(midiLearnArmed) toast("CLICK ANY SLIDER, THEN MOVE A MIDI CC");
+  });
+  if(clearBtn) clearBtn.addEventListener("click", ()=>{
+    saveMidiMap({}); toast("MIDI CC MAP CLEARED");
+  });
+  if(outSel) outSel.addEventListener("change", ()=>{
+    if(!midiAccess){ initMIDI(); return; }
+    midiOutPort = outSel.value ? (midiAccess.outputs.get(outSel.value) || null) : null;
+    toast(midiOutPort ? ("MIDI OUT → " + midiOutPort.name) : "MIDI OUT OFF");
+  });
+  document.addEventListener("pointerdown", e=>{
+    if(!midiLearnArmed) return;
+    const inp = e.target.closest('input[type="range"][data-path]');
+    if(!inp) return;
+    if(midiLearnTarget) midiLearnTarget.classList.remove("learning-target");
+    midiLearnTarget = inp;
+    inp.classList.add("learning-target");
+    if(learnBtn) learnBtn.textContent = "MOVE KNOB…";
+    toast("WAITING FOR CC → " + inp.dataset.path);
+  }, true);
+  // Make ESC cancel MIDI learn too
+  document.addEventListener("keydown", e=>{
+    if(e.key === "Escape" && midiLearnArmed){
+      midiLearnArmed = false;
+      document.body.classList.remove("midi-learning");
+      if(midiLearnTarget){ midiLearnTarget.classList.remove("learning-target"); midiLearnTarget = null; }
+      if(learnBtn){ learnBtn.classList.remove("on"); learnBtn.textContent = "LEARN"; }
+    }
+  });
+  store.subscribe("*", p=>{ if(p==="*"||p==="midiMap") updateMidiMapBadge(); });
+  updateMidiMapBadge();
+}
+
+
+/* === PHASE 2: Custom Wavetable Draw/Import, Preset Morphing & Song Mode === */
+const customWT = [null, null]; // [bank0: Float32Array(1024)|null, bank1: Float32Array(1024)|null]
+let wtDrawActive = false, wtIsDrawing = false, wtLastIdx = -1, wtLastVal = 0;
+
+function getCustomWTSample(bank, pos, ph){
+  const w = customWT[bank];
+  if(!w) return null;
+  const x = ((ph % 1) + 1) % 1 * (w.length - 1);
+  const i0 = Math.floor(x), i1 = Math.min(w.length - 1, i0 + 1), fr = x - i0;
+  return w[i0] + (w[i1] - w[i0]) * fr;
+}
+
+function pushCustomWTToWorklet(bank){
+  const w = customWT[bank];
+  if(!w) return;
+  const slot = Math.round(clamp(S("engB.wt.pos") ?? 0, 0, 1) * 7);
+  post({ type: "customWT", bank, slot, wave: Array.from(w) });
+  // Also switch Engine B to WT so user immediately hears their custom wave
+  if(S("engB.type") !== "wt") store.set("engB.type", "wt");
+}
+
+function bindCustomWavetable(){
+  const cv = $("wtCanvas"), drawBtn = $("wtDrawBtn"), wavBtn = $("wtWavBtn"), wavIn = $("wtWavInput"), bankSel = $("wtBankSel"), rstBtn = $("wtResetBtn");
+  if(!cv || !drawBtn) return;
+  const activeBank = () => parseInt(bankSel ? bankSel.value : "0", 10) || 0;
+
+  drawBtn.addEventListener("click", ()=>{
+    wtDrawActive = !wtDrawActive;
+    drawBtn.classList.toggle("on", wtDrawActive);
+    drawBtn.textContent = wtDrawActive ? "DRAWING" : "DRAW";
+    cv.classList.toggle("wt-drawing", wtDrawActive);
+    if(wtDrawActive){
+      const b = activeBank();
+      if(!customWT[b]){
+        customWT[b] = new Float32Array(1024);
+        for(let i = 0; i < 1024; i++) customWT[b][i] = wtSample(b, S("engB.wt.pos") ?? 0, i / 1024);
+      }
+      if(S("engB.type") !== "wt") store.set("engB.type", "wt");
+      toast("DRAG ON WAVETABLE CANVAS TO DRAW");
+    }
+  });
+
+  const paintAt = (e)=>{
+    const rect = cv.getBoundingClientRect();
+    const nx = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+    const ny = clamp(1 - ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2, -1, 1);
+    const b = activeBank();
+    if(!customWT[b]) customWT[b] = new Float32Array(1024);
+    const idx = Math.round(nx * 1023);
+    if(wtLastIdx >= 0 && Math.abs(idx - wtLastIdx) > 1){
+      const a = Math.min(wtLastIdx, idx), z = Math.max(wtLastIdx, idx);
+      for(let i = a; i <= z; i++){
+        const t = (i - wtLastIdx) / (idx - wtLastIdx);
+        customWT[b][i] = wtLastVal + (ny - wtLastVal) * t;
+      }
+    } else {
+      customWT[b][idx] = ny;
+    }
+    wtLastIdx = idx; wtLastVal = ny;
+    drawEngBViz();
+  };
+
+  cv.addEventListener("pointerdown", e=>{
+    if(!wtDrawActive) return;
+    wtIsDrawing = true; wtLastIdx = -1;
+    cv.setPointerCapture(e.pointerId);
+    paintAt(e);
+  });
+  cv.addEventListener("pointermove", e=>{
+    if(!wtIsDrawing || !wtDrawActive) return;
+    paintAt(e);
+  });
+  const endDraw = ()=>{
+    if(!wtIsDrawing) return;
+    wtIsDrawing = false; wtLastIdx = -1;
+    pushCustomWTToWorklet(activeBank());
+    toast("CUSTOM WAVETABLE UPDATED");
+  };
+  cv.addEventListener("pointerup", endDraw);
+  cv.addEventListener("pointercancel", endDraw);
+
+  if(wavBtn) wavBtn.addEventListener("click", ()=>wavIn.click());
+  if(wavIn) wavIn.addEventListener("change", async ()=>{
+    const f = wavIn.files && wavIn.files[0]; if(!f) return;
+    try{
+      ensureAudio();
+      const buf = await actx.decodeAudioData(await f.arrayBuffer());
+      const ch = buf.getChannelData(0);
+      // Extract 1024-sample normalized cycle starting near peak energy window
+      const len = ch.length;
+      const win = Math.min(len, 1024);
+      let start = 0, bestE = 0;
+      const hop = Math.max(256, Math.floor(len / 32));
+      for(let p = 0; p + win <= len; p += hop){
+        let e = 0; for(let i = 0; i < win; i += 8) e += Math.abs(ch[p + i]);
+        if(e > bestE){ bestE = e; start = p; }
+      }
+      const out = new Float32Array(1024);
+      let mx = 1e-5;
+      for(let i = 0; i < 1024; i++){
+        const pos = start + (i / 1023) * (win - 1);
+        const i0 = Math.floor(pos), i1 = Math.min(len - 1, i0 + 1), fr = pos - i0;
+        const v = ch[i0] + (ch[i1] - ch[i0]) * fr;
+        out[i] = v; if(Math.abs(v) > mx) mx = Math.abs(v);
+      }
+      for(let i = 0; i < 1024; i++) out[i] /= mx;
+      const b = activeBank();
+      customWT[b] = out;
+      pushCustomWTToWorklet(b);
+      drawEngBViz();
+      toast("WAVETABLE LOADED · " + f.name.slice(0,22));
+    }catch(err){ toast("WAV IMPORT FAILED", "err"); }
+    wavIn.value = "";
+  });
+
+  if(rstBtn) rstBtn.addEventListener("click", ()=>{
+    customWT[0] = null; customWT[1] = null;
+    post({ type: "customWT", reset: true });
+    drawEngBViz();
+    toast("WAVETABLES RESET TO FACTORY");
+  });
+}
+
+/* === Preset Morphing (A ↔ B) === */
+let morphA = null, morphB = null;
+function lerpNum(a, b, t){ return a + (b - a) * t; }
+function lerpLog(a, b, t){ return Math.exp(Math.log(Math.max(1e-3, a)) + (Math.log(Math.max(1e-3, b)) - Math.log(Math.max(1e-3, a))) * t); }
+
+function morphStates(a, b, t){
+  if(!a || !b) return;
+  const st = clone(store.state);
+  st.feedback = lerpNum(a.feedback, b.feedback, t);
+  st.glide = lerpNum(a.glide, b.glide, t);
+  st.engA.level = lerpNum(a.engA.level, b.engA.level, t);
+  st.engA.pan = lerpNum(a.engA.pan, b.engA.pan, t);
+  st.engB.level = lerpNum(a.engB.level, b.engB.level, t);
+  st.engB.pan = lerpNum(a.engB.pan, b.engB.pan, t);
+  st.engB.width = lerpNum(a.engB.width, b.engB.width, t);
+  ["a","d","s","r"].forEach(k=>{
+    st.engB.env[k] = lerpNum(a.engB.env[k], b.engB.env[k], t);
+    st.filter.env[k] = lerpNum(a.filter.env[k], b.filter.env[k], t);
+    st.filter2.env[k] = lerpNum(a.filter2.env[k], b.filter2.env[k], t);
+  });
+  ["pos","morph","fold","detune","drift"].forEach(k=>st.engB.wt[k] = lerpNum(a.engB.wt[k], b.engB.wt[k], t));
+  ["geo","decay","damp","bright"].forEach(k=>st.engB.modal[k] = lerpNum(a.engB.modal[k], b.engB.modal[k], t));
+  ["pwm","detune","drift","sub"].forEach(k=>st.engB.va[k] = lerpNum(a.engB.va[k], b.engB.va[k], t));
+  st.util.nlevel = lerpNum(a.util.nlevel, b.util.nlevel, t);
+  st.util.sub = lerpNum(a.util.sub, b.util.sub, t);
+  st.filter.cutoff = lerpLog(a.filter.cutoff, b.filter.cutoff, t);
+  st.filter.q = lerpNum(a.filter.q, b.filter.q, t);
+  st.filter.drive = lerpNum(a.filter.drive, b.filter.drive, t);
+  st.filter.depth = lerpNum(a.filter.depth, b.filter.depth, t);
+  st.filter2.cutoff = lerpLog(a.filter2.cutoff, b.filter2.cutoff, t);
+  st.filter2.q = lerpNum(a.filter2.q, b.filter2.q, t);
+  st.filter2.drive = lerpNum(a.filter2.drive, b.filter2.drive, t);
+  st.filter2.depth = lerpNum(a.filter2.depth, b.filter2.depth, t);
+  for(let i = 0; i < 6; i++){
+    ["level","a","d","s","r"].forEach(k=>st.ops[i][k] = lerpNum(a.ops[i][k], b.ops[i][k], t));
+  }
+  ["dist","chorus","phaser","delay","reverb"].forEach(fxk=>{
+    if(a.fx[fxk] && b.fx[fxk]){
+      Object.keys(a.fx[fxk]).forEach(pk=>{
+        if(typeof a.fx[fxk][pk] === "number" && typeof b.fx[fxk][pk] === "number"){
+          st.fx[fxk][pk] = lerpNum(a.fx[fxk][pk], b.fx[fxk][pk], t);
+        }
+      });
+    }
+  });
+  st.patch = "MORPH " + Math.round(t * 100) + "%";
+  store.replace(st);
+  if(typeof applyFxAll === "function") applyFxAll();
+}
+
+function bindMorphBar(){
+  const selA = $("morphSelA"), selB = $("morphSelB"), slider = $("morphSlider"), pct = $("morphPct");
+  const snapA = $("morphSnapA"), snapB = $("morphSnapB");
+  if(!selA || !selB || !slider) return;
+  const names = ["INIT", ...Object.keys(PRESETS)];
+  const opts = '<option value="__cur__">CURRENT</option>' + names.map(n=>'<option value="'+n+'">'+n+'</option>').join("");
+  selA.innerHTML = opts; selB.innerHTML = opts;
+  selA.value = "E.PIANO"; selB.value = "MOV PAD";
+  const getPresetState = v => v === "__cur__" ? clone(store.state) : (v === "INIT" ? clone(DEFAULTS) : clone(PRESETS[v]));
+  morphA = getPresetState(selA.value);
+  morphB = getPresetState(selB.value);
+  selA.addEventListener("change", ()=>{ morphA = getPresetState(selA.value); toast("MORPH A → " + selA.value); });
+  selB.addEventListener("change", ()=>{ morphB = getPresetState(selB.value); toast("MORPH B → " + selB.value); });
+  if(snapA) snapA.addEventListener("click", ()=>{ morphA = clone(store.state); selA.value = "__cur__"; toast("SNAPSHOT → MORPH A"); });
+  if(snapB) snapB.addEventListener("click", ()=>{ morphB = clone(store.state); selB.value = "__cur__"; toast("SNAPSHOT → MORPH B"); });
+  slider.addEventListener("input", ()=>{
+    const t = parseFloat(slider.value) || 0;
+    if(pct) pct.textContent = Math.round(t * 100) + "%";
+    if(!morphA) morphA = getPresetState(selA.value);
+    if(!morphB) morphB = getPresetState(selB.value);
+    morphStates(morphA, morphB, t);
+  });
+}
+
+/* === Song Mode / Pattern Chaining === */
+const SONG_SLOTS = [null, null, null, null];
+let songActiveSlot = 0, songModeOn = false, songChain = [], songChainIdx = 0;
+
+function captureCurrentPattern(){
+  return {
+    seq: clone(S("seq")),
+    drums: DRUMS.map(d => Array.from(d.pat))
+  };
+}
+function loadPatternSlot(slotIdx){
+  const p = SONG_SLOTS[slotIdx];
+  if(!p) return false;
+  store.set("seq.steps", p.seq.steps);
+  store.set("seq.notes", clone(p.seq.notes));
+  store.set("seq.lanes", clone(p.seq.lanes));
+  if(Array.isArray(p.drums)){
+    DRUMS.forEach((d, i)=>{ if(Array.isArray(p.drums[i])) d.pat = p.drums[i].slice(); });
+    if(typeof buildDrumGrid === "function") buildDrumGrid();
+  }
+  if(typeof buildSeqGrid === "function") buildSeqGrid();
+  if(typeof drawLanes === "function") drawLanes();
+  return true;
+}
+function onSongLoopBoundary(){
+  if(!songModeOn || !songChain.length) return;
+  songChainIdx = (songChainIdx + 1) % songChain.length;
+  const nextSlot = songChain[songChainIdx];
+  loadPatternSlot(nextSlot);
+  renderSongUI();
+}
+function renderSongUI(){
+  const modeBtn = $("songModeBtn"), badge = $("songPosBadge"), chainEl = $("songChainList");
+  if(modeBtn){
+    modeBtn.classList.toggle("on", songModeOn);
+    modeBtn.textContent = songModeOn ? "SONG: ON" : "SONG: OFF";
+  }
+  document.querySelectorAll(".song-slot").forEach(btn=>{
+    const i = parseInt(btn.dataset.pslot, 10);
+    btn.classList.toggle("has", !!SONG_SLOTS[i]);
+    btn.classList.toggle("active", i === songActiveSlot);
+  });
+  if(badge){
+    badge.textContent = songChain.length ? ("STEP " + (songChainIdx + 1) + "/" + songChain.length + " · P" + (songChain[songChainIdx] + 1)) : ("EDIT P" + (songActiveSlot + 1));
+    badge.classList.toggle("muted", !songModeOn);
+  }
+  if(chainEl){
+    if(!songChain.length){
+      chainEl.innerHTML = '<span class="p1-badge muted">Save P1–P4 then click + CHAIN</span>';
+    } else {
+      chainEl.innerHTML = songChain.map((s, idx)=>
+        '<button type="button" class="chain-pill'+(songModeOn&&idx===songChainIdx?' playing':'')+'" data-cidx="'+idx+'" title="Click to remove">P'+(s+1)+'</button>'
+      ).join('<span style="color:#475569;font-size:10px">→</span>');
+      chainEl.querySelectorAll(".chain-pill").forEach(el=>{
+        el.addEventListener("click", ()=>{
+          const ci = parseInt(el.dataset.cidx, 10);
+          songChain.splice(ci, 1);
+          if(songChainIdx >= songChain.length) songChainIdx = 0;
+          renderSongUI();
+        });
+      });
+    }
+  }
+}
+function bindSongMode(){
+  // Seed slot P1 with initial groove so user can immediately save P2 and chain
+  if(!SONG_SLOTS[0]) SONG_SLOTS[0] = captureCurrentPattern();
+  document.querySelectorAll(".song-slot").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const i = parseInt(btn.dataset.pslot, 10);
+      songActiveSlot = i;
+      if(SONG_SLOTS[i]){ loadPatternSlot(i); toast("LOADED PATTERN P" + (i + 1)); }
+      else toast("SLOT P" + (i + 1) + " EMPTY — PRESS SAVE → SLOT");
+      renderSongUI();
+    });
+  });
+  const saveBtn = $("songSaveBtn"), addBtn = $("songAddChainBtn"), clrBtn = $("songClearChainBtn"), modeBtn = $("songModeBtn");
+  if(saveBtn) saveBtn.addEventListener("click", ()=>{
+    SONG_SLOTS[songActiveSlot] = captureCurrentPattern();
+    toast("SAVED GROOVE → P" + (songActiveSlot + 1));
+    renderSongUI();
+  });
+  if(addBtn) addBtn.addEventListener("click", ()=>{
+    if(!SONG_SLOTS[songActiveSlot]) SONG_SLOTS[songActiveSlot] = captureCurrentPattern();
+    songChain.push(songActiveSlot);
+    renderSongUI();
+  });
+  if(clrBtn) clrBtn.addEventListener("click", ()=>{
+    songChain = []; songChainIdx = 0; songModeOn = false;
+    renderSongUI(); toast("SONG CHAIN CLEARED");
+  });
+  if(modeBtn) modeBtn.addEventListener("click", ()=>{
+    if(!songChain.length){ toast("ADD PATTERNS TO CHAIN FIRST", "warn"); return; }
+    songModeOn = !songModeOn;
+    if(songModeOn){ songChainIdx = 0; loadPatternSlot(songChain[0]); }
+    renderSongUI();
+    toast(songModeOn ? "SONG MODE ON" : "SONG MODE OFF");
+  });
+  renderSongUI();
+}
+
+var drumBus=null;
+
+/* === PHASE 3: Multi-Stem WAV Rendering, Touch XY Pad / MPE Ribbon & PWA === */
+function renderStemsWav(){
+  if(wavBusy) return;
+  ensureAudio();
+  if(!audioReady || !fx || !limiter){ toast("AUDIO STARTING… TRY AGAIN", "warn"); return; }
+  wavBusy = true;
+  const bars = +($("wavBarsSel").value) || 2;
+  const durSec = bars * (4 * 60 / S("seq.bpm"));
+  const btn = $("stemsExportBtn"), lbl = $("stemsExportLbl");
+  btn.classList.add("on"); lbl.textContent = "CAPTURING 3 STEMS…";
+  const sr = actx.sampleRate;
+  const sink = actx.createGain(); sink.gain.value = 0; sink.connect(actx.destination);
+
+  const mkTap = (srcNode)=>{
+    const L = [], R = [];
+    const sp = actx.createScriptProcessor(4096, 2, 2);
+    sp.onaudioprocess = e=>{
+      L.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+      R.push(new Float32Array(e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : e.inputBuffer.getChannelData(0)));
+    };
+    srcNode.connect(sp); sp.connect(sink);
+    return { L, R, sp, srcNode };
+  };
+
+  const tSynth = mkTap(fx.reverb.output);
+  const tDrums = mkTap(drumBus || masterGain);
+  const tMaster = mkTap(limiter);
+
+  if(seqTimer == null){ store.set("seq.playing", true); seqStart(); }
+  toast("RECORDING " + bars + " BAR(S) → 3 STEMS");
+
+  setTimeout(()=>{
+    [tSynth, tDrums, tMaster].forEach(t=>{ try{ t.srcNode.disconnect(t.sp); t.sp.disconnect(); }catch(e){} });
+    try{ sink.disconnect(); }catch(e){}
+    const ts = new Date().toISOString().slice(0,16).replace(/[:T]/g,"-");
+    const save = (t, name)=>{
+      const blob = encodeWav16(t.L, t.R, sr);
+      download(blob, "chroma-" + name + "-" + ts + ".wav");
+    };
+    save(tSynth, "synth");
+    setTimeout(()=>save(tDrums, "drums"), 250);
+    setTimeout(()=>save(tMaster, "master"), 500);
+    wavBusy = false; btn.classList.remove("on"); lbl.textContent = "RENDER STEMS (3×)";
+    toast("3 STEMS EXPORTED (SYNTH, DRUMS, MASTER)");
+  }, Math.round(durSec * 1000) + 180);
+}
+
+function applyXYParam(target, norm){
+  norm = clamp(norm, 0, 1);
+  if(target === "filter.cutoff"){
+    const hz = 30 * Math.pow(18000 / 30, norm);
+    store.set("filter.cutoff", hz);
+  } else if(target === "filter.q"){
+    store.set("filter.q", 0.5 + norm * 29.5);
+  } else if(target === "filter.drive"){
+    store.set("filter.drive", norm);
+  } else if(target.startsWith("engB.wt.")){
+    store.set(target, norm);
+  } else if(target.startsWith("fx.")){
+    store.set(target, norm);
+    if(typeof applyFxAll === "function") applyFxAll();
+  } else if(target.startsWith("macro")){
+    const idx = parseInt(target.slice(5), 10) || 0;
+    const ms = clone(S("mod.macros") || [0,0,0,0]);
+    ms[idx] = norm;
+    store.set("mod.macros", ms);
+  } else if(target === "slide"){
+    post({ type: "slide", note: -1, v: norm });
+  } else if(target === "at"){
+    post({ type: "at", note: -1, v: norm });
+  }
+}
+
+function bindXYPad(){
+  const toggleBtn = $("xyToggleBtn"), modeBtn = $("xyModeBtn"), stage = $("xyStage"), cv = $("xyCanvas"), readout = $("xyReadout");
+  const assignRow = $("xyAssignRow"), selX = $("xyTargetX"), selY = $("xyTargetY");
+  const stemsBtn = $("stemsExportBtn");
+  if(stemsBtn) stemsBtn.addEventListener("click", renderStemsWav);
+  if(!toggleBtn || !stage || !cv) return;
+
+  let open = false, mode = "xy", down = false, cx = 0.5, cy = 0.5, ribbonNote = null;
+  const trail = [];
+  const ctx = cv.getContext("2d");
+
+  const draw = ()=>{
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    // Subtle grid
+    ctx.strokeStyle = "rgba(45,212,191,.13)"; ctx.lineWidth = 1;
+    const cols = mode === "ribbon" ? 13 : 8;
+    for(let i = 1; i < cols; i++){ const x = (i/cols)*W; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for(let j = 1; j < 4; j++){ const y = (j/4)*H; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+    if(mode === "ribbon"){
+      ctx.fillStyle = "rgba(148,163,184,.5)"; ctx.font = "600 10px ui-monospace,monospace";
+      const base = (S("octave") || 3) * 12 + 12;
+      const nn = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+      for(let k = 0; k <= 12; k++){
+        const x = (k/12)*(W-24) + 12;
+        ctx.fillText(nn[(base+k)%12]+Math.floor((base+k)/12-1), x-8, H-8);
+      }
+    }
+    // Trail
+    for(let i = 0; i < trail.length; i++){
+      const pt = trail[i], alpha = (i + 1) / trail.length * 0.55;
+      ctx.fillStyle = "rgba(244,114,182," + alpha + ")";
+      ctx.beginPath(); ctx.arc(pt.x * W, (1 - pt.y) * H, 2 + (i/trail.length)*5, 0, Math.PI * 2); ctx.fill();
+    }
+    // Crosshair
+    const px = cx * W, py = (1 - cy) * H;
+    ctx.strokeStyle = "rgba(45,212,191,.45)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke();
+    ctx.fillStyle = "#5eead4"; ctx.shadowColor = "#2dd4bf"; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.arc(px, py, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowBlur = 0;
+  };
+
+  toggleBtn.addEventListener("click", ()=>{
+    open = !open;
+    stage.classList.toggle("hidden", !open);
+    toggleBtn.classList.toggle("on", open);
+    if(open) draw();
+  });
+  modeBtn.addEventListener("click", ()=>{
+    mode = mode === "xy" ? "ribbon" : "xy";
+    modeBtn.textContent = "MODE: " + (mode === "xy" ? "XY" : "MPE RIBBON");
+    if(assignRow) assignRow.style.opacity = mode === "xy" ? "1" : ".45";
+    draw();
+  });
+
+  const handlePt = (e, isStart)=>{
+    const r = cv.getBoundingClientRect();
+    cx = clamp((e.clientX - r.left) / Math.max(1, r.width), 0, 1);
+    cy = clamp(1 - (e.clientY - r.top) / Math.max(1, r.height), 0, 1);
+    trail.push({ x: cx, y: cy }); if(trail.length > 22) trail.shift();
+    if(mode === "xy"){
+      applyXYParam(selX.value, cx);
+      applyXYParam(selY.value, cy);
+      if(readout) readout.textContent = "X: " + Math.round(cx*100) + "% · Y: " + Math.round(cy*100) + "%";
+    } else {
+      ensureAudio();
+      const base = (S("octave") || 3) * 12 + 12;
+      const pitch = base + cx * 12;
+      const rootN = Math.round(pitch);
+      const cents = (pitch - rootN) * 100;
+      if(isStart || ribbonNote == null){
+        ribbonNote = rootN;
+        rawNoteOn(ribbonNote, 0.75 + cy * 0.25);
+      }
+      post({ type: "vbend", note: ribbonNote, cents: (pitch - ribbonNote) * 100 });
+      post({ type: "slide", note: ribbonNote, v: cy });
+      post({ type: "at", note: ribbonNote, v: cy });
+      if(readout) readout.textContent = "MPE: " + Math.round(cents) + "c · SLIDE: " + Math.round(cy*100) + "%";
+    }
+    draw();
+  };
+
+  cv.addEventListener("pointerdown", e=>{
+    down = true; cv.setPointerCapture(e.pointerId);
+    handlePt(e, true);
+  });
+  cv.addEventListener("pointermove", e=>{ if(down) handlePt(e, false); });
+  const end = ()=>{
+    if(!down) return; down = false;
+    if(mode === "ribbon" && ribbonNote != null){ rawNoteOff(ribbonNote); ribbonNote = null; }
+  };
+  cv.addEventListener("pointerup", end);
+  cv.addEventListener("pointercancel", end);
+  draw();
+}
+
+function registerPWA(){
+  if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+}
+
 /* init */
 function init(){
   safe("leds",buildLeds);safe("algos",buildAlgoGrid);safe("ops",buildOpStrips);safe("tags",buildTags);
@@ -3045,6 +3942,13 @@ function init(){
   safe("drums",bindDrums);
   safe("midiio",bindMidiIO);
   safe("sharedhash",loadSharedHash);
+  safe("tuningui",bindTuningUI);
+  safe("midilearn",bindMidiLearnAndOut);
+  safe("customwt",bindCustomWavetable);
+  safe("morphbar",bindMorphBar);
+  safe("songmode",bindSongMode);
+  safe("xypad",bindXYPad);
+  safe("pwa",registerPWA);
   safe("viz",()=>{drawEngBViz();drawFiltViz();});
   store.subscribe("*",path=>{if(path==="*"||path.startsWith("engB"))safe("ebviz",drawEngBViz);if(path==="*"||path.startsWith("filter")||path==="froute")safe("fviz",drawFiltViz);});
   safe("sync",()=>store.replace(clone(store.state)));
