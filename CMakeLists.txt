@@ -26,6 +26,7 @@ juce_add_plugin(ChromaSynth
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT TRUE
     NEEDS_WEBVIEW2 TRUE
+    NEEDS_WEB_BROWSER TRUE
     IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     COPY_PLUGIN_AFTER_BUILD FALSE
@@ -46,7 +47,6 @@ target_sources(ChromaSynth
 
 target_compile_definitions(ChromaSynth
     PUBLIC
-        JUCE_WEB_BROWSER=1
         JUCE_USE_CURL=0
         JUCE_VST3_CAN_REPLACE_VST2=0
 )
