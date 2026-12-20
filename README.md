@@ -23,12 +23,14 @@ A zero-dependency, single-file browser synthesizer inspired by modern hybrid wav
 - **Polyrhythmic 32-Step Sequencer & Arpeggiator**
   - Pitch, Gate, Velocity, Tie, Probability, Ratchet, Swing, and Scale Lock.
   - 3 modulation lanes with **independent step lengths** (`1–32` or `ALL`).
+- **Drum Kit (Roast Edition)**
+  - A 5-voice synthesized drum machine with a 16-step pattern grid, its own volume and a `🎲 BEAT` randomizer; it has a dedicated `DRUMS` tab.
 - **Stereo FX Chain**
   - Distortion (`TANH` / `FOLD` / `BIT`), Stereo Chorus, 4-stage Phaser, damped Ping-Pong Tape Delay with wow, and Convolution Reverb (post-FX master volume + ceiling limiter).
 - **Expression, Presets & Recording**
-  - 22 factory presets with tag filtering and live search, JSON patch import/export (with v1–v7 migration), `localStorage` user bank, live **WebM/M4A** take recorder, **Web MIDI**, **MPE**, and vertical-drag poly aftertouch on the on-screen keyboard.
+  - 23 factory presets with tag filtering and live search, JSON patch import/export (with v1–v7 migration), `localStorage` user bank, **undo / redo** (`Ctrl+Z`), a **SHARE** button that copies a link to your current patch, live **WebM/M4A** take recorder, **Web MIDI**, **MPE**, and vertical-drag poly aftertouch on the on-screen keyboard.
 - **Tabbed Pigments-Inspired Layout**
-  - High-contrast `SYNTH` / `MOD` / `SEQ` / `FX` / `ALL` workspace tabs with live waveform and filter previews.
+  - High-contrast `SYNTH` / `MOD` / `SEQ` / `DRUMS` / `FX` / `ALL` workspace tabs with live waveform and filter previews.
 
 ## Keyboard Shortcuts
 
@@ -38,7 +40,8 @@ A zero-dependency, single-file browser synthesizer inspired by modern hybrid wav
 | `Shift` + key | Accent velocity |
 | `Z` / `X` | Octave down / up |
 | `Space` | Sequencer play / stop |
-| `1` – `4` | Switch tabs (`SYNTH`, `MOD`, `SEQ`, `FX`) |
+| `1` – `5` | Switch tabs (`SYNTH`, `MOD`, `SEQ`, `DRUMS`, `FX`) |
+| `Ctrl` + `Z` | Undo (redo is also on the toolbar) |
 | `Esc` | Cancel quick-assign mode |
 
 ## MIDI & MPE
