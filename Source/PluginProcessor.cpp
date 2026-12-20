@@ -462,8 +462,8 @@ void ChromaAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
     const float cutoff    = *apvts.getRawParameterValue ("cutoff");
     const float reso      = *apvts.getRawParameterValue ("reso");
     const float drive     = *apvts.getRawParameterValue ("drive");
-    const float attack    = std::max (0.001f, *apvts.getRawParameterValue ("attack"));
-    const float release   = std::max (0.01f, *apvts.getRawParameterValue ("release"));
+    const float attack    = std::max (0.001f, apvts.getRawParameterValue ("attack")->load());
+    const float release   = std::max (0.01f, apvts.getRawParameterValue ("release")->load());
 
     const float dMix      = *apvts.getRawParameterValue ("delayMix");
     const float dTime     = *apvts.getRawParameterValue ("delayTime");
