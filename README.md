@@ -64,3 +64,19 @@ A zero-dependency, single-file browser synthesizer inspired by modern hybrid wav
 - Uses `AudioContext({ latencyHint: "playback" })` for smooth, crackle-free playback in desktop browsers and over Bluetooth audio.
 - Start with **2×** oversampling on mobile/older devices; switch to **4× HQ** on faster desktops.
 - On **iOS Safari**, make sure hardware Silent Mode is off and tap **START AUDIO** to unlock audio.
+
+
+---
+
+## DAW plugin status / وضعیت پلاگین DAW
+
+- **Pre-release (alpha):** the VST3 / Standalone build comes from the C++ audio engine in `Source/` (FM, Modal, Wavetable, Analog, SVF filter, Tape Delay, `.scl` tuning). The web UI inside the plugin is **not yet wired** to that engine, and web-only features (Song Mode, Stem Render, drum kit, reverb/chorus, sequencer, MIDI Learn, wavetable editor) are **not in the plugin yet**. The web app is the complete version.
+- نسخهٔ DAW هنوز آلفاست: موتور صدای C++ جداست و رابط وب به آن وصل نشده؛ نسخهٔ کامل فعلاً همان وب است.
+- **Windows:** copy `CHROMA Hybrid Synth.vst3` to `C:\Program Files\Common Files\VST3\`, then rescan in your DAW.
+- **macOS (unsigned build):** copy to `/Library/Audio/Plug-Ins/VST3/`, then once run `xattr -cr "/Library/Audio/Plug-Ins/VST3/CHROMA Hybrid Synth.vst3"` (or right-click → Open) to clear Gatekeeper quarantine. macOS/Linux builds are untested.
+
+## License / مجوز
+
+- Web app (`index.html` etc.): **PolyForm Noncommercial 1.0.0** — free for noncommercial use; commercial use needs a separate license.
+- Plugin (`Source/`, `CMakeLists.txt`, `web/`): **AGPL-3.0-or-later** (required by JUCE 8's open-source terms).
+- See [`LICENSE`](LICENSE) and [`LICENSES/`](LICENSES/).

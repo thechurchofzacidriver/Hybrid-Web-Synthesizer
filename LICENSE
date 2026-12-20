@@ -1,0 +1,26 @@
+CHROMA Hybrid Synthesizer — Licensing overview
+Copyright (c) 2026 thechurchofzacidriver (AcidRiver)
+
+This repository has two parts, each under its own license. Full texts are in /LICENSES.
+
+1) Web app  — index.html, manifest.json, sw.js, og.png
+   PolyForm Noncommercial License 1.0.0  (LICENSES/PolyForm-Noncommercial-1.0.0.md)
+   Free for personal, educational, research, hobby and other noncommercial use.
+   Commercial use (selling it, bundling it in a paid product, using it in paid
+   client work) needs a separate written commercial license from the copyright
+   holder: open an issue or contact via GitHub @thechurchofzacidriver.
+   Required Notice: Copyright (c) 2026 thechurchofzacidriver (https://github.com/thechurchofzacidriver)
+
+2) Plugin (VST3 / AU / Standalone) — Source/, CMakeLists.txt, .github/, web/
+   GNU Affero General Public License v3.0 or later  (LICENSES/AGPL-3.0-or-later.txt)
+   The plugin is built on JUCE 8, which is available under AGPLv3 or a paid/Starter
+   JUCE licence. Distributing the plugin binaries under AGPLv3 is therefore the
+   terms under which they are published here. AGPLv3 permits commercial use,
+   provided the corresponding source (including changes) is made available under
+   the same license.
+   The web/ folder is a copy of the web app embedded in the plugin; as copyright
+   holder, the author licenses that embedded copy under AGPLv3 as part of the plugin
+   (the standalone web app in the repository root stays under PolyForm Noncommercial).
+
+Third-party: JUCE (https://juce.com) is (c) Raw Material Software Limited and is
+fetched at build time; it is not part of this repository.
