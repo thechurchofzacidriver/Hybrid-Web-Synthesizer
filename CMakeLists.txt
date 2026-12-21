@@ -67,7 +67,9 @@ target_link_libraries(ChromaSynth
 
 option(CHROMA_BUILD_TESTS "Build headless DSP parity renderer" OFF)
 if(CHROMA_BUILD_TESTS)
-    juce_add_console_app(ChromaRenderTest PRODUCT_NAME "ChromaRenderTest")
+    juce_add_console_app(ChromaRenderTest
+        PRODUCT_NAME "ChromaRenderTest"
+        NEEDS_WEB_BROWSER TRUE)
     target_sources(ChromaRenderTest PRIVATE
         Tests/RenderPatch.cpp
         Source/PluginProcessor.cpp
