@@ -414,13 +414,13 @@ dialog .dlg-row{display:flex;gap:8px;justify-content:flex-end}
 .tab-btn kbd{font-size:8px;padding:1px 4px;border-radius:4px;border:1px solid var(--line2);color:var(--dim);font-family:var(--mono)}
 .viz-box{width:100%;height:78px;display:block;border-radius:8px;background:rgba(4,7,13,.68);border:1px solid #1b2334;margin-bottom:8px}
 .viz-box.filt{height:72px}
-.panels[data-tab="synth"] .panel:not(.p-macros):not(.p-engine):not(.p-engb):not(.op-strip):not(.p-filter):not(.p-filter2):not(.p-mix):not(.p-util):not(.p-out){display:none}
+.panels[data-tab="synth"] .panel:not(.p-macros):not(.p-engine):not(.p-engb):not(.op-strip):not(.p-filter):not(.p-filter2):not(.p-mix):not(.p-util):not(.p-out):not(.p-tuning){display:none}
 .panels[data-tab="synth"]{grid-template-columns:repeat(4,minmax(0,1fr));
-  grid-template-areas:"macros macros macros macros" "engine engine engb engb" "op1 op2 op3 filter" "op4 op5 op6 filter2" "mix util out out"}
-.panels[data-tab="mod"] .panel:not(.p-macros):not(.p-matrix):not(.p-funcs):not(.p-lfo):not(.p-express){display:none}
+  grid-template-areas:"macros macros macros macros" "engine engine engb engb" "op1 op2 op3 filter" "op4 op5 op6 filter2" "mix util out out" "tuning tuning tuning tuning"}
+.panels[data-tab="mod"] .panel:not(.p-macros):not(.p-matrix):not(.p-funcs):not(.p-lfo):not(.p-express):not(.p-tuning){display:none}
 .panels[data-tab="mod"]{grid-template-columns:repeat(4,minmax(0,1fr));
-  grid-template-areas:"macros macros macros macros" "funcs funcs funcs lfo" "matrix matrix express express"}
-.panels[data-tab="seq"] .panel:not(.p-macros):not(.p-seq):not(.p-arp):not(.p-express){display:none}
+  grid-template-areas:"macros macros macros macros" "funcs funcs funcs lfo" "matrix matrix express express" "tuning tuning tuning tuning"}
+.panels[data-tab="seq"] .panel:not(.p-macros):not(.p-seq):not(.p-arp):not(.p-express):not(.p-tuning){display:none}
 .panels[data-tab="seq"]{grid-template-columns:repeat(4,minmax(0,1fr));
   grid-template-areas:"macros macros macros macros" "seq seq seq seq" "arp express express express"}
 .panels[data-tab="fx"] .panel:not(.p-macros):not(.p-fx):not(.p-out):not(.p-util){display:none}
@@ -428,9 +428,9 @@ dialog .dlg-row{display:flex;gap:8px;justify-content:flex-end}
   grid-template-areas:"macros macros macros macros" "fx fx fx fx" "util util out out"}
 @media(max-width:1080px){
   .panels[data-tab="synth"]{grid-template-columns:repeat(2,minmax(0,1fr));
-    grid-template-areas:"macros macros" "engine engine" "engb engb" "op1 op2" "op3 op4" "op5 op6" "filter filter2" "mix util" "out out"}
+    grid-template-areas:"macros macros" "engine engine" "engb engb" "op1 op2" "op3 op4" "op5 op6" "filter filter2" "mix util" "out out" "tuning tuning"}
   .panels[data-tab="mod"]{grid-template-columns:repeat(2,minmax(0,1fr));
-    grid-template-areas:"macros macros" "funcs funcs" "lfo express" "matrix matrix"}
+    grid-template-areas:"macros macros" "funcs funcs" "lfo express" "matrix matrix" "tuning tuning"}
   .panels[data-tab="seq"]{grid-template-columns:repeat(2,minmax(0,1fr));
     grid-template-areas:"macros macros" "seq seq" "arp express"}
   .panels[data-tab="fx"]{grid-template-columns:repeat(2,minmax(0,1fr));
@@ -438,9 +438,9 @@ dialog .dlg-row{display:flex;gap:8px;justify-content:flex-end}
 }
 @media(max-width:640px){
   .panels[data-tab="synth"]{grid-template-columns:1fr;
-    grid-template-areas:"macros" "engine" "engb" "filter" "filter2" "op1" "op2" "op3" "op4" "op5" "op6" "mix" "util" "out"}
+    grid-template-areas:"macros" "engine" "engb" "filter" "filter2" "op1" "op2" "op3" "op4" "op5" "op6" "mix" "util" "out" "tuning"}
   .panels[data-tab="mod"]{grid-template-columns:1fr;
-    grid-template-areas:"macros" "funcs" "lfo" "matrix" "express"}
+    grid-template-areas:"macros" "funcs" "lfo" "matrix" "express" "tuning"}
   .panels[data-tab="seq"]{grid-template-columns:1fr;
     grid-template-areas:"macros" "seq" "arp" "express"}
   .panels[data-tab="fx"]{grid-template-columns:1fr;
@@ -459,6 +459,24 @@ dialog .dlg-row{display:flex;gap:8px;justify-content:flex-end}
 .lane-len button:hover{background:#1a2336}
 .lane-len span{min-width:22px;text-align:center;color:var(--text);font-weight:700}
 
+
+/* === Tuning / Maqam panel + header chips === */
+.p-tuning{grid-area:tuning;--ac:var(--fm);--acSoft:var(--fm-soft);--acGlow:var(--fm-glow)}
+.p-tuning.flash{animation:tuneFlash 1.2s ease-out}
+@keyframes tuneFlash{0%{box-shadow:0 0 0 2px var(--fm),0 0 28px var(--fm-glow)}100%{box-shadow:none}}
+.tune-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.tune-chip{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:76px;padding:8px 11px;border-radius:10px;border:1px solid var(--line2);background:#101625;color:var(--text);cursor:pointer;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;transition:border-color .15s,background .15s,transform .1s}
+.tune-chip b{font:700 13px/1.2 Tahoma,"Segoe UI",system-ui,sans-serif;letter-spacing:0}
+.tune-chip:hover{border-color:var(--fm);background:#151d30}
+.tune-chip:active{transform:scale(.97)}
+.tune-chip.active{border-color:var(--fm);background:var(--fm-soft);color:var(--fm)}
+.tune-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.tune-grid .ctl{margin:0}
+.tune-grid select,.tune-grid input.p1-num{width:100%}
+.top-controls .guide-link,.top-controls .tuning-chip{cursor:pointer;text-decoration:none;color:var(--teal);font-weight:700}
+.top-controls .tuning-chip{color:var(--fm)}
+.top-controls .guide-link:hover,.top-controls .tuning-chip:hover{border-color:var(--teal);background:var(--surface2)}
+@media(max-width:640px){header.top{flex-wrap:wrap;gap:8px}.top-controls{flex-wrap:wrap;justify-content:flex-end;flex:1 1 100%}.top-controls .tuning-chip span.lbl{display:none}}
 .btn.share{border-color:rgba(45,212,191,.5);color:var(--teal)}
 .btn.share:hover{background:var(--teal-soft)}
 .btn.wav{border-color:rgba(255,176,32,.55);color:var(--fm)}
@@ -533,20 +551,20 @@ dialog .dlg-row{display:flex;gap:8px;justify-content:flex-end}
 .panels[data-tab="drums"] .panel:not(.p-macros):not(.p-drums):not(.p-out){display:none}
 .panels[data-tab="drums"]{grid-template-columns:repeat(4,minmax(0,1fr));
   grid-template-areas:"macros macros macros macros" "drums drums drums drums" "out out out out"}
-.panels[data-tab="seq"] .panel:not(.p-macros):not(.p-seq):not(.p-drums):not(.p-arp):not(.p-express){display:none}
+.panels[data-tab="seq"] .panel:not(.p-macros):not(.p-seq):not(.p-drums):not(.p-arp):not(.p-express):not(.p-tuning){display:none}
 .panels[data-tab="seq"]{grid-template-columns:repeat(4,minmax(0,1fr));
-  grid-template-areas:"macros macros macros macros" "drums drums drums drums" "seq seq seq seq" "arp express express express"}
+  grid-template-areas:"macros macros macros macros" "drums drums drums drums" "seq seq seq seq" "arp express express express" "tuning tuning tuning tuning"}
 @media(max-width:1080px){
   .panels[data-tab="drums"]{grid-template-columns:repeat(2,minmax(0,1fr));
     grid-template-areas:"macros macros" "drums drums" "out out"}
   .panels[data-tab="seq"]{grid-template-columns:repeat(2,minmax(0,1fr));
-    grid-template-areas:"macros macros" "drums drums" "seq seq" "arp express"}
+    grid-template-areas:"macros macros" "drums drums" "seq seq" "arp express" "tuning tuning"}
 }
 @media(max-width:640px){
   .panels[data-tab="drums"]{grid-template-columns:1fr;
     grid-template-areas:"macros" "drums" "out"}
   .panels[data-tab="seq"]{grid-template-columns:1fr;
-    grid-template-areas:"macros" "drums" "seq" "arp" "express"}
+    grid-template-areas:"macros" "drums" "seq" "arp" "express" "tuning"}
   .panel.p-drums .dpad{height:22px}
 }
 
@@ -716,6 +734,8 @@ body.is-juce-plugin .plugin-hide { display: none !important; }
       <p class="tag">FM · WAVETABLE · MODAL · ANALOG · SEQ · MPE</p></div>
     </div>
     <div class="top-controls">
+      <button type="button" class="status tuning-chip" id="tuningChip" title="Tuning / Maqam — click to open" aria-label="Open tuning panel"><span class="lbl">TUNING ·</span> <span id="tuningChipTxt">12-TET</span></button>
+      <a class="status guide-link plugin-hide" href="guide.html" target="_blank" rel="noopener" title="User guide (Persian)">راهنما · GUIDE</a>
       <div class="status" id="statusChip" role="status" aria-live="polite"><span class="dot"></span><span id="statusText">SUSPENDED</span></div>
       <button class="icon-btn" id="muteBtn" aria-pressed="false" title="Mute everything" aria-label="Mute">
         <svg id="icoVol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9.4 9.4 0 0 1 0 13"/></svg>
@@ -1000,16 +1020,6 @@ body.is-juce-plugin .plugin-hide { display: none !important; }
           <div class="ctl"><div class="ctl-head"><label>KEY SCALE</label></div>
             <select id="scaleType" aria-label="Scale type"></select></div>
           <div class="ctl"><div class="ctl-head"><label>ROOT</label></div><select id="scaleRoot" aria-label="Scale root"></select></div>
-          <div class="p1-subhead"><span>TUNING · MICROTONAL (.SCL)</span><span class="p1-badge" id="tuningBadge">12-TET</span></div>
-          <div class="p1-row">
-            <select id="tuningPreset" aria-label="Tuning preset"></select>
-            <input type="number" class="p1-num" id="tuningA4" min="400" max="480" step="0.5" value="440" title="Reference pitch A4 (Hz)" aria-label="A4 reference Hz">
-          </div>
-          <div class="p1-row">
-            <button type="button" class="p1-btn" id="sclImportBtn" title="Import Scala .scl tuning file">IMPORT .SCL ↑</button>
-            <input type="file" id="sclFileInput" accept=".scl,.txt" hidden>
-            <span class="p1-badge muted" id="tuningInfo">12 steps/oct</span>
-          </div>
           <div class="ctl"><div class="ctl-head"><label>CHORD MODE</label></div><div class="seg wrap4" data-path="scale.chord"><button type="button" data-val="off">OFF</button><button type="button" data-val="oct">OCT</button><button type="button" data-val="fifth">5TH</button><button type="button" data-val="triad">TRIAD</button><button type="button" data-val="seventh">7TH</button><button type="button" data-val="sus4">SUS4</button><button type="button" data-val="stack">STACK</button><button type="button" data-val="quartal">4THS</button></div></div>
         </div>
         <div>
@@ -1022,6 +1032,26 @@ body.is-juce-plugin .plugin-hide { display: none !important; }
           <p class="engine-info">DRAG UP/DOWN ON A HELD KEY = AFTERTOUCH · MIDI CC74 = SLIDE · ROUTE <b>AT</b> / <b>SLIDE</b> IN THE MATRIX</p>
         </div>
       </div>
+    </section>
+
+
+    <section class="panel p-tuning" id="tuningPanel" aria-label="Tuning and maqam">
+      <div class="panel-head"><h2>TUNING · MAQAM</h2><span class="sub">MICROTONAL · DASTGAH · .SCL <span class="p1-badge" id="tuningBadge">12-TET</span></span></div>
+      <div class="tune-chips" id="tuneChips" role="group" aria-label="Quick tuning presets">
+        <button type="button" class="tune-chip" data-tune="12tet"><b>۱۲ گام</b>12-TET</button>
+        <button type="button" class="tune-chip" data-tune="shur"><b>شور</b>SHUR</button>
+        <button type="button" class="tune-chip" data-tune="rast"><b>راست</b>RAST</button>
+        <button type="button" class="tune-chip" data-tune="segah"><b>سه‌گاه</b>SEGAH</button>
+        <button type="button" class="tune-chip" data-tune="24tet"><b>ربع‌پرده</b>24-TET</button>
+        <button type="button" class="tune-chip" data-tune="just"><b>Just</b>JUST</button>
+      </div>
+      <div class="tune-grid">
+        <div class="ctl"><div class="ctl-head"><label>PRESET</label></div><select id="tuningPreset" aria-label="Tuning preset"></select></div>
+        <div class="ctl"><div class="ctl-head"><label>ROOT</label></div><select id="tuningRoot" aria-label="Tuning root note"></select></div>
+        <div class="ctl"><div class="ctl-head"><label>A4 (Hz)</label></div><input type="number" class="p1-num" id="tuningA4" min="400" max="480" step="0.5" value="440" title="Reference pitch A4 (Hz)" aria-label="A4 reference Hz"></div>
+        <div class="ctl"><div class="ctl-head"><label>SCALA FILE</label></div><button type="button" class="p1-btn" id="sclImportBtn" title="Import Scala .scl tuning file">IMPORT .SCL ↑</button><input type="file" id="sclFileInput" accept=".scl,.txt" hidden></div>
+      </div>
+      <p class="engine-info"><span class="p1-badge muted" id="tuningInfo">12 steps/oct</span> EACH KEY = ONE SCALE DEGREE IN NON-12 TUNINGS · SHUR/RAST/SEGAH ARE APPROXIMATE — IMPORT .SCL FOR EXACT VALUES</p>
     </section>
 
     <section class="panel p-mix" aria-label="Key mode">
@@ -3422,6 +3452,34 @@ function bindTuningUI(){
   syncUI();
 }
 
+
+function bindTuningExtras(){
+  const root=$("tuningRoot"), sr=$("scaleRoot"), panel=$("tuningPanel"), chip=$("tuningChip"), badge=$("tuningBadge"), sel=$("tuningPreset");
+  if(root){
+    root.innerHTML=NOTE_NAMES.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join("");
+    root.value=String(S("scale.root")??9);
+    root.addEventListener("change",()=>{ if(sr){ sr.value=root.value; sr.dispatchEvent(new Event("change")); } else { store.set("scale.root",+root.value); } });
+    store.subscribe("*",p=>{ if(p==="*"||p==="scale.root") root.value=String(S("scale.root")??9); });
+  }
+  document.querySelectorAll("#tuneChips .tune-chip").forEach(b=>b.addEventListener("click",()=>{
+    if(!sel) return; sel.value=b.dataset.tune; sel.dispatchEvent(new Event("change"));
+  }));
+  const paint=()=>{
+    const t=S("tuning")||DEFAULTS.tuning;
+    document.querySelectorAll("#tuneChips .tune-chip").forEach(b=>b.classList.toggle("active",b.dataset.tune===(t.preset||"12tet")));
+    const txt=$("tuningChipTxt"); if(txt&&badge) txt.textContent=badge.textContent||"12-TET";
+  };
+  store.subscribe("*",p=>{ if(p==="*"||String(p).startsWith("tuning")) setTimeout(paint,0); });
+  if(badge) new MutationObserver(paint).observe(badge,{childList:true,characterData:true,subtree:true});
+  if(chip&&panel) chip.addEventListener("click",()=>{
+    const main=$("panelsMain"), tab=main&&main.dataset.tab;
+    if(!["synth","mod","seq","all"].includes(tab)) setTab("synth");
+    panel.scrollIntoView({behavior:"smooth",block:"center"});
+    panel.classList.remove("flash"); void panel.offsetWidth; panel.classList.add("flash");
+  });
+  paint();
+}
+
 /* === MIDI Learn (CC Mapping) & WebMIDI Output === */
 const MIDI_MAP_LS = "chroma_midi_map_v1";
 let midiLearnArmed = false, midiLearnTarget = null, midiOutPort = null;
@@ -4053,6 +4111,7 @@ function init(){
   safe("midiio",bindMidiIO);
   if(!IS_JUCE_PLUGIN)safe("sharedhash",loadSharedHash);
   safe("tuningui",bindTuningUI);
+  safe("tuningextras",bindTuningExtras);
   safe("midilearn",bindMidiLearnAndOut);
   safe("customwt",bindCustomWavetable);
   safe("morphbar",bindMorphBar);

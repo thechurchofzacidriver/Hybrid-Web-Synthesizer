@@ -1,5 +1,5 @@
-const CACHE_NAME = "chroma-synth-v3";
-const ASSETS = ["./", "./index.html", "./manifest.json"];
+const CACHE_NAME = "chroma-synth-v4";
+const ASSETS = ["./", "./index.html", "./guide.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -74,7 +74,7 @@ A zero-dependency, single-file browser synthesizer inspired by modern hybrid wav
 - نسخهٔ DAW آزمایشی است: رابط وب به موتور C++ وصل شده، ولی هنوز داخل DAW به‌طور کامل آزموده نشده است.
 - **Windows:** copy `CHROMA Hybrid Synth.vst3` to `C:\Program Files\Common Files\VST3\`, then rescan in your DAW.
 - **macOS (unsigned build):** copy to `/Library/Audio/Plug-Ins/VST3/`, then once run `xattr -cr "/Library/Audio/Plug-Ins/VST3/CHROMA Hybrid Synth.vst3"` (or right-click → Open) to clear Gatekeeper quarantine. macOS/Linux builds are untested.
-- **User guide / راهنمای کاربر:** [فارسی](docs/USER_GUIDE.fa.md) · [English](docs/USER_GUIDE.en.md)
+- **User guide / راهنمای کاربر:** [in-app guide](guide.html) · [فارسی](docs/USER_GUIDE.fa.md) · [English](docs/USER_GUIDE.en.md)
 
 ## License / مجوز
 

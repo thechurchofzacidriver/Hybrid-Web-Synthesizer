@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>راهنمای CHROMA — سینتی‌سایزر هیبریدی</title>
+<meta name="description" content="راهنمای فارسی CHROMA: طراحی صدا، دستگاه‌ها و مقام‌های شرقی، ساخت بیت و گرفتن خروجی.">
+<style>
+:root{--bg:#06080f;--bg2:#090c15;--surface:#0e1320;--surface2:#111827;--line:#1b2334;--line2:#26314a;--text:#e6ecf8;--dim:#8794ad;
+--cy:#00e5ff;--pk:#ff3ea8;--lime:#b2f042;--am:#ffb830;--teal:#2dd4bf;
+--sans:Tahoma,"Segoe UI","Vazirmatn",system-ui,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,rgba(0,229,255,.10),transparent 60%),radial-gradient(900px 500px at 0% 0%,rgba(255,62,168,.08),transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2));color:var(--text);font-family:var(--sans);line-height:1.95;font-size:16px;min-height:100vh}
+a{color:var(--cy)}
+header.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px;background:rgba(6,8,15,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+.logo{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font:800 13px var(--mono);color:#001417;background:linear-gradient(135deg,var(--cy),var(--teal));box-shadow:0 0 18px rgba(0,229,255,.35)}
+.brand b{font:800 14px var(--mono);letter-spacing:.18em}
+.open{font:700 12px var(--mono);letter-spacing:.1em;text-decoration:none;color:#001417;background:var(--cy);padding:8px 14px;border-radius:9px}
+.open:hover{filter:brightness(1.1)}
+.wrap{max-width:1080px;margin:0 auto;padding:30px 22px 80px;display:grid;grid-template-columns:230px 1fr;gap:34px}
+nav.toc{position:sticky;top:84px;align-self:start;border:1px solid var(--line);background:rgba(14,19,32,.7);border-radius:14px;padding:14px 8px;font-size:14px}
+nav.toc a{display:block;color:var(--dim);text-decoration:none;padding:5px 12px;border-radius:8px;line-height:1.6}
+nav.toc a:hover,nav.toc a.on{color:var(--text);background:var(--surface2)}
+nav.toc a.on{box-shadow:inset -3px 0 var(--cy)}
+.hero{margin-bottom:30px}
+.hero h1{font-size:34px;line-height:1.4;margin:0 0 8px;background:linear-gradient(90deg,var(--cy),var(--pk));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:var(--dim);font-size:17px}
+section.sec{margin:0 0 40px;padding:24px 26px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(17,24,39,.72),rgba(14,19,32,.72))}
+section.sec h2{margin:0 0 14px;font-size:22px;display:flex;align-items:center;gap:10px}
+section.sec h2 .n{font:800 12px var(--mono);padding:4px 9px;border-radius:7px;background:var(--surface2);border:1px solid var(--line2);color:var(--c,var(--cy))}
+section.sec h3{margin:22px 0 6px;font-size:17px;color:var(--c,var(--cy))}
+p{margin:8px 0}ul,ol{margin:8px 0;padding-inline-start:24px}li{margin:4px 0}
+kbd{font:700 12px var(--mono);padding:2px 8px;border-radius:6px;border:1px solid var(--line2);border-bottom-width:2px;background:#101625;color:var(--text);direction:ltr;display:inline-block}
+code,.en{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;font-size:.9em;color:var(--am)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:13px}
+.note{margin:14px 0;padding:12px 16px;border-radius:12px;border:1px solid var(--line2);border-inline-start:4px solid var(--am);background:rgba(255,184,48,.06);font-size:15px}
+.note.tip{border-inline-start-color:var(--teal);background:rgba(45,212,191,.06)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.card{padding:14px 16px;border-radius:12px;border:1px solid var(--line2);background:#0c111d}
+.card b{display:block;margin-bottom:4px;color:var(--c,var(--cy))}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding:8px 46px 8px 0;margin:8px 0}
+.steps li::before{content:counter(s);position:absolute;right:0;top:6px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 13px var(--mono);color:#001417;background:var(--c,var(--cy))}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.tab{padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:#0c111d;border-top:3px solid var(--t)}
+.tab kbd{margin-inline-start:6px}
+.tab small{display:block;color:var(--dim);font-size:13px;line-height:1.7;margin-top:4px}
+.keys{direction:ltr;display:flex;gap:4px;margin:12px 0;flex-wrap:wrap}
+.keys span{width:40px;height:46px;border-radius:8px;display:grid;place-items:center;font:700 13px var(--mono);border:1px solid var(--line2);background:#101625}
+.keys span.b{background:#070a12;color:var(--dim);border-color:#1b2334}
+.keys span.w{color:var(--cy)}
+.scales{display:grid;gap:14px;margin:16px 0}
+.scale{padding:14px 16px;border-radius:12px;border:1px solid var(--line2);background:#0c111d}
+.scale h4{margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:16px}
+.scale h4 span{font:600 11px var(--mono);color:var(--dim);direction:ltr}
+.ruler{position:relative;height:40px;direction:ltr;border-radius:8px;background:linear-gradient(90deg,#0a0f1a,#10192b)}
+.ruler i{position:absolute;top:6px;bottom:6px;width:3px;margin-left:-1px;border-radius:2px;background:var(--am);box-shadow:0 0 8px rgba(255,184,48,.6)}
+.ruler i.eq{background:#2a3550;box-shadow:none;top:20px;opacity:.9}
+.ruler i::after{content:attr(data-c);position:absolute;top:-1px;left:50%;transform:translate(-50%,-100%);font:600 9px var(--mono);color:var(--dim);white-space:nowrap}
+.ruler-scale{display:flex;justify-content:space-between;direction:ltr;font:600 10px var(--mono);color:var(--dim);margin-top:2px}
+.legend{font-size:13px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--am)}
+details{margin:8px 0;border:1px solid var(--line);border-radius:12px;background:#0c111d}
+summary{cursor:pointer;padding:12px 16px;font-weight:700}
+details p{padding:0 16px 10px}
+footer{margin-top:30px;color:var(--dim);font-size:13px;text-align:center}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}nav.toc{position:static;display:flex;flex-wrap:wrap}header.bar{padding:10px 14px}.hero h1{font-size:26px}section.sec{padding:18px 16px}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./"><span class="logo">CH</span><b>CHROMA</b></a>
+  <a class="open" href="./">OPEN SYNTH ←</a>
+</header>
+<div class="wrap">
+<nav class="toc" id="toc" aria-label="فهرست">
+  <a href="#start">شروع سریع</a><a href="#tabs">تب‌ها</a><a href="#design">طراحی صدا</a><a href="#maqam">دستگاه و مقام</a><a href="#beats">ساخت بیت</a><a href="#export">گرفتن خروجی</a><a href="#pro">کنترلر و PWA</a><a href="#daw">نسخهٔ DAW</a><a href="#help">رفع مشکل</a>
+</nav>
+<main>
+  <div class="hero"><h1>راهنمای CHROMA</h1><p>یک سینتی‌سایزر هیبریدی که داخل مرورگر اجرا می‌شود: FM، مودال، ویوتیبل و آنالوگ، به‌علاوه کوک‌های شرقی، سکوئنسر و درام.</p></div>
+
+<section class="sec" id="start" style="--c:var(--cy)"><h2><span class="n">۰۱</span>شروع سریع</h2>
+<ol class="steps">
+<li>دکمهٔ <b>START AUDIO</b> را بزن. مرورگر تا کلیک نکنی اجازهٔ صدا نمی‌دهد.</li>
+<li>با کیبورد بنواز. ردیف زیر یک اکتاو را می‌سازد.</li>
+</ol>
+<div class="keys" aria-label="کلیدهای نواختن"><span class="w">A</span><span class="b">W</span><span class="w">S</span><span class="b">E</span><span class="w">D</span><span class="w">F</span><span class="b">T</span><span class="w">G</span><span class="b">Y</span><span class="w">H</span><span class="b">U</span><span class="w">J</span><span class="w">K</span></div>
+<ul>
+<li><kbd>Z</kbd> و <kbd>X</kbd> اکتاو را پایین و بالا می‌برند. <kbd>Shift</kbd> همراه نت یعنی ولوم قوی‌تر.</li>
+<li>کنترلر MIDI را پیش از باز کردن صفحه وصل کن. Chrome یا Edge لازم است و نشانگر <span class="en">MIDI</span> روشن می‌شود.</li>
+<li><kbd>Space</kbd> سکوئنسر را پخش یا متوقف می‌کند.</li>
+</ul></section>
+
+<section class="sec" id="tabs" style="--c:var(--pk)"><h2><span class="n">۰۲</span>تب‌ها</h2>
+<p>کلیدهای <kbd>1</kbd> تا <kbd>5</kbd> بین تب‌ها جابه‌جا می‌شوند.</p>
+<div class="tabs">
+<div class="tab" style="--t:#00e5ff"><b>SYNTH</b><kbd>1</kbd><small>موتورها، فیلترها، خروجی و کوک</small></div>
+<div class="tab" style="--t:#ff3ea8"><b>MOD</b><kbd>2</kbd><small>ماتریس مدولاسیون، LFO، توابع، کوک</small></div>
+<div class="tab" style="--t:#b2f042"><b>SEQ</b><kbd>3</kbd><small>سکوئنسر، آرپ، MIDI و WAV، کوک</small></div>
+<div class="tab" style="--t:#e0ad76"><b>DRUMS</b><kbd>4</kbd><small>درام کیت پنج‌صدایی</small></div>
+<div class="tab" style="--t:#ffb830"><b>FX</b><kbd>5</kbd><small>زنجیرهٔ افکت</small></div>
+</div></section>
+
+<section class="sec" id="design" style="--c:var(--lime)"><h2><span class="n">۰۳</span>طراحی صدای جدید</h2>
+<div class="cards">
+<div class="card" style="--c:#ffb830"><b>موتور A · FM</b>شش اپراتور و ۱۲ الگوریتم. <span class="en">FM INDEX</span> شدت مدولاسیون و <span class="en">FEEDBACK</span> خشونت صدا را تعیین می‌کند. <span class="en">4× HQ</span> کیفیت را بالا می‌برد و CPU بیشتری می‌خواهد.</div>
+<div class="card" style="--c:#2dd4bf"><b>موتور B</b>چهار حالت: <span class="en">OFF · MODAL · WAVETABLE · ANALOG</span>. مودال برای صدای ضربه‌ای و زهی، ویوتیبل برای صدای متحرک و آنالوگ برای موج‌های کلاسیک.</div>
+<div class="card" style="--c:#8b5cf6"><b>فیلتر ۱ و ۲</b><span class="en">SVF · LADDER · SEM · MS20</span> با حالت‌های <span class="en">LP/BP/HP</span>. فیلتر دوم را موازی یا سری ببند.</div>
+</div>
+<h3>ویوتیبل</h3>
+<p>دو بانک A و B دارد. با <span class="en">DRAW</span> شکل موج را خودت می‌کشی و با <span class="en">IMPORT .WAV</span> یک فایل صوتی را به موج تبدیل می‌کنی. <span class="en">MORPH</span> و <span class="en">FOLD</span> برای صدای متحرک خوب‌اند.</p>
+<h3>مدولاسیون</h3>
+<p>در تب MOD روی <span class="en">+ ADD ROUTE</span> بزن و مثلاً LFO را به <span class="en">cutoff</span> وصل کن. پنل <span class="en">PERFORM</span> چهار ماکرو دارد: منبعی را کلیک کن، بعد مقصدش را بزن.</p>
+<h3>شروع سریع و مورف</h3>
+<ul>
+<li><span class="en">🎲 RAND</span> یک پچ تصادفی می‌سازد. اگر خوشت آمد <span class="en">SAVE</span> بزن.</li>
+<li>در نوار <span class="en">MORPH A↔B</span> صدای فعلی را با <span class="en">SNAP A</span> نگه دار، پارامترها را عوض کن، <span class="en">SNAP B</span> بزن و اسلایدر را بین دو صدا بکش.</li>
+<li><span class="en">EXPORT/IMPORT</span> فایل JSON پچ می‌دهد و <span class="en">SHARE</span> لینک قابل‌اشتراک. <kbd>Ctrl</kbd>+<kbd>Z</kbd> برگشت است.</li>
+</ul></section>
+
+<section class="sec" id="maqam" style="--c:var(--am)"><h2><span class="n">۰۴</span>دستگاه و مقام‌های شرقی</h2>
+<p>پنل <b class="en">TUNING · MAQAM</b> حالا پنل مستقل است و در تب‌های SYNTH، MOD و SEQ پایین صفحه دیده می‌شود. چیپ <span class="en">TUNING</span> بالای صفحه هم تو را مستقیم به آن می‌برد.</p>
+<ol class="steps">
+<li>یکی از چیپ‌های <b>شور، راست، سه‌گاه</b> یا <b>ربع‌پرده</b> را بزن.</li>
+<li>نت پایه را در <span class="en">ROOT</span> بگذار، مثلاً D.</li>
+<li>بنواز. هر کلید متوالی یک <b>درجهٔ مقام</b> است، نه یک نیم‌پرده.</li>
+</ol>
+<div class="note"><b>تقریبی‌اند:</b> سه پریست شرقی یک مقام را با یک جدول ساده نشان می‌دهند. اجرای واقعی دستگاه‌ها (ربع‌پرده‌های سه‌گاه و کرن/سوری) بسته به سنت و نوازنده فرق می‌کند. برای دقت بیشتر فایل <span class="en">.scl</span> وارد کن.</div>
+<h3>مقایسهٔ فاصله‌ها در یک اکتاو</h3>
+<p class="legend">خط‌های زرد درجه‌های مقام‌اند و خط‌های خاکستری پایین، گام‌های ۱۲ نیم‌پردهٔ معمولی. <b>تفاوت‌ها همان ربع‌پرده‌هاست.</b></p>
+<div class="scales" id="scales"></div>
+<h3>فایل .scl</h3>
+<p>دکمهٔ <span class="en">IMPORT .SCL ↑</span> فایل‌های Scala را می‌خواند (سنت، نسبت مثل <code>9/8</code> یا اعشاری). آرشیو Scala کوک‌های ایرانی، عربی و ترکی زیاد دارد. منوی <span class="en">KEY SCALE</span> فقط مقیاس‌های غربی دارد و برای دستگاه‌ها نیست.</p>
+</section>
+
+<section class="sec" id="beats" style="--c:var(--lime)"><h2><span class="n">۰۵</span>ساخت بیت</h2>
+<h3>درام کیت (تب ۴)</h3>
+<p>پنج صدا: <span class="en">kick · snare · clap · chat · ohat</span> در شانزده گام. روی خانه‌ها کلیک کن. <span class="en">🎲 BEAT</span> بیت تصادفی می‌سازد و <span class="en">CLEAR</span> پاک می‌کند.</p>
+<h3>سکوئنسر (تب ۳)</h3>
+<ul>
+<li><span class="en">PLAY · TEMPO · TAP · SWING · RATE · STEPS</span> برای ریتم کلی.</li>
+<li>روی هر گام کلیک کن تا نت، <span class="en">VELOCITY · GATE</span>، <span class="en">PROBABILITY</span> (احتمال پخش) و <span class="en">RATCHET</span> (تکرار سریع) را تنظیم کنی. <span class="en">TIE</span> گام را به بعدی می‌چسباند.</li>
+<li>سه خط مدولاسیون (lane) پارامترها را در طول الگو تغییر می‌دهند. <span class="en">SCALE LINK</span> نت‌ها را به مقیاس انتخابی گیر می‌دهد.</li>
+<li><span class="en">ARP</span> آرپژیاتور با جهت‌های <span class="en">UP · DOWN · U/D · RND · ORD · CHD</span>.</li>
+</ul>
+<h3>آهنگ کامل (Song Mode)</h3>
+<ol class="steps">
+<li>الگوی سکوئنسر و درام را بساز.</li>
+<li>یکی از <span class="en">P1..P4</span> را بزن و <span class="en">SAVE → SLOT</span> را فشار بده.</li>
+<li>برای الگوهای دیگر هم تکرار کن.</li>
+<li>هر اسلات را انتخاب و <span class="en">+ CHAIN</span> بزن.</li>
+<li><span class="en">SONG: OFF</span> را روشن کن و <span class="en">PLAY</span> بزن.</li>
+</ol></section>
+
+<section class="sec" id="export" style="--c:var(--cy)"><h2><span class="n">۰۶</span>گرفتن خروجی</h2>
+<table>
+<tr><th>می‌خواهی</th><th>چه کنی</th><th>فرمت</th></tr>
+<tr><td>ضبط زنده</td><td><span class="en">REC</span></td><td><span class="en">webm / m4a</span></td></tr>
+<tr><td>رندر دقیق الگو</td><td>تب ۳، تعداد میزان، <span class="en">RENDER WAV</span></td><td>WAV ۱۶ بیت استریو</td></tr>
+<tr><td>سه فایل جدا (سینت، درام، مستر)</td><td><span class="en">RENDER STEMS (3×)</span></td><td>سه WAV هم‌زمان (فقط وب)</td></tr>
+<tr><td>MIDI برای DAW</td><td><span class="en">EXPORT .MID ↓</span></td><td><span class="en">.mid</span></td></tr>
+<tr><td>پچ</td><td><span class="en">EXPORT ↓</span></td><td><span class="en">JSON</span></td></tr>
+</table>
+<p>برای شنیدن یک فایل MIDI دیگر با صدای CHROMA، <span class="en">IMPORT .MID ↑</span> بزن (یا فایل را روی صفحه رها کن)، ترک را انتخاب کن و <span class="en">PLAY MIDI</span> بزن. <span class="en">→ TO SEQ</span> نت‌ها را به سکوئنسر می‌برد.</p></section>
+
+<section class="sec" id="pro" style="--c:var(--pk)"><h2><span class="n">۰۷</span>کنترلر و نصب به‌صورت اپ</h2>
+<ul>
+<li><b>MIDI Learn:</b> <span class="en">LEARN</span> را بزن، یک اسلایدر را انتخاب کن و یک ناب MIDI را بچرخان.</li>
+<li><b>WebMIDI Out:</b> نت‌های CHROMA را به سینتی یا نرم‌افزار دیگر بفرست.</li>
+<li><b>PWA:</b> در Chrome یا Edge گزینهٔ Install را بزن تا آفلاین هم کار کند.</li>
+</ul></section>
+
+<section class="sec" id="daw" style="--c:var(--am)"><h2><span class="n">۰۸</span>نسخهٔ DAW (VST3 / Standalone)</h2>
+<p>در پلاگین، صدا از موتور C++ می‌آید و از میکسر DAW رد می‌شود و پارامترها قابل اتوماسیون‌اند. چند بخش پنهان است چون DAW خودش معادل دارد: <span class="en">SHARE · STEMS · MIDI Learn · WebMIDI Out</span>.</p>
+<div class="note">نسخهٔ پلاگین هنوز آزمایشی است. وضعیت و تست‌ها در <span class="en">TESTING_CHECKLIST.md</span> داخل ریپو است. ویندوز: پوشهٔ <span class="en">.vst3</span> را در <code>C:\Program Files\Common Files\VST3</code> بگذار و در DAW اسکن را دوباره بزن.</div></section>
+
+<section class="sec" id="help" style="--c:var(--teal)"><h2><span class="n">۰۹</span>رفع مشکل</h2>
+<details><summary>صدا نمی‌آید</summary><p>دکمهٔ START AUDIO را بزن، مطمئن شو MUTE روشن نیست و <span class="en">MASTER VOLUME</span> صفر نیست.</p></details>
+<details><summary>صدا می‌پرد یا کند است</summary><p>نشانگر <span class="en">DSP CPU</span> را ببین. <span class="en">4× HQ</span> را خاموش کن و تعداد افکت‌ها را کم کن.</p></details>
+<details><summary>MIDI کار نمی‌کند</summary><p>از Chrome یا Edge استفاده کن، اجازهٔ MIDI به سایت بده و کنترلر را قبل از باز کردن صفحه وصل کن.</p></details>
+<details><summary>مقام‌ها درست به گوش نمی‌آیند</summary><p><span class="en">ROOT</span> و <span class="en">A4</span> را بررسی کن و کلیدها را درجه‌به‌درجه در نظر بگیر. پریست‌ها تقریبی‌اند؛ برای دقت از فایل <span class="en">.scl</span> استفاده کن.</p></details>
+</section>
+<footer>نسخهٔ وب: PolyForm Noncommercial 1.0.0 · پلاگین: AGPL-3.0 · جزئیات در <span class="en">LICENSE</span></footer>
+</main>
+</div>
+<script>
+(function(){
+  var P={
+    "12-TET":[100,200,300,400,500,600,700,800,900,1000,1100,1200],
+    "شور · Shur":[135,204,300,404,498,602,702,800,902,1000,1102,1200],
+    "راست · Rast":[204,350,498,702,906,1050,1200],
+    "سه‌گاه · Segah":[150,260,350,500,650,760,900,1050,1200]
+  };
+  var host=document.getElementById("scales");if(!host)return;
+  Object.keys(P).forEach(function(k){
+    var c=P[k],box=document.createElement("div");box.className="scale";
+    var h=document.createElement("h4");h.innerHTML="<b><bdi dir=\"auto\">"+k+"</bdi></b><span>"+c.length+" steps / octave</span>";box.appendChild(h);
+    var r=document.createElement("div");r.className="ruler";
+    for(var i=0;i<=12;i++){var e=document.createElement("i");e.className="eq";e.style.left=(i*100/1200*100)+"%";r.appendChild(e);}
+    c.forEach(function(v){var m=document.createElement("i");m.style.left=(v/1200*100)+"%";m.setAttribute("data-c",Math.round(v));r.appendChild(m);});
+    box.appendChild(r);
+    var s=document.createElement("div");s.className="ruler-scale";s.innerHTML="<span>0</span><span>600</span><span>1200 cents</span>";box.appendChild(s);
+    host.appendChild(box);
+  });
+  var links=[].slice.call(document.querySelectorAll("#toc a")),secs=links.map(function(a){return document.querySelector(a.getAttribute("href"))});
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(en){en.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id)})}})},{rootMargin:"-30% 0px -60% 0px"});
+    secs.forEach(function(s){if(s)io.observe(s)});
+  }
+})();
+</script>
+</body>
+</html>
