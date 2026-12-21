@@ -70,10 +70,11 @@ A zero-dependency, single-file browser synthesizer inspired by modern hybrid wav
 
 ## DAW plugin status / وضعیت پلاگین DAW
 
-- **Pre-release (alpha):** the VST3 / Standalone build comes from the C++ audio engine in `Source/` (FM, Modal, Wavetable, Analog, SVF filter, Tape Delay, `.scl` tuning). The web UI inside the plugin is **not yet wired** to that engine, and web-only features (Song Mode, Stem Render, drum kit, reverb/chorus, sequencer, MIDI Learn, wavetable editor) are **not in the plugin yet**. The web app is the complete version.
-- نسخهٔ DAW هنوز آلفاست: موتور صدای C++ جداست و رابط وب به آن وصل نشده؛ نسخهٔ کامل فعلاً همان وب است.
+- **v4 (experimental):** the web UI is wired to the C++ engine through a shared `params.json` (47 parameters), so the plugin's sound comes from the C++ engine and goes through the DAW mixer. CI builds and validates (pluginval) on Windows, macOS and Linux. It has **not yet been verified inside a DAW** — see [`TESTING_CHECKLIST.md`](TESTING_CHECKLIST.md). The web app is still the reference version.
+- نسخهٔ DAW آزمایشی است: رابط وب به موتور C++ وصل شده، ولی هنوز داخل DAW به‌طور کامل آزموده نشده است.
 - **Windows:** copy `CHROMA Hybrid Synth.vst3` to `C:\Program Files\Common Files\VST3\`, then rescan in your DAW.
 - **macOS (unsigned build):** copy to `/Library/Audio/Plug-Ins/VST3/`, then once run `xattr -cr "/Library/Audio/Plug-Ins/VST3/CHROMA Hybrid Synth.vst3"` (or right-click → Open) to clear Gatekeeper quarantine. macOS/Linux builds are untested.
+- **User guide / راهنمای کاربر:** [فارسی](docs/USER_GUIDE.fa.md) · [English](docs/USER_GUIDE.en.md)
 
 ## License / مجوز
 
