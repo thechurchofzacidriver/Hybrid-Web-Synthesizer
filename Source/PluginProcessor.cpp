@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include "GeneratedParams.h"
 #include <cmath>
 #include <algorithm>
 
@@ -87,54 +88,7 @@ float ChromaAudioProcessor::readWavetable (int bank, float pos, double phase) co
 
 juce::AudioProcessorValueTreeState::ParameterLayout ChromaAudioProcessor::createParameterLayout()
 {
-    std::vector<std::unique_ptr<juce::RangedAudioParameter>> p;
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("master", "Master Volume", 0.0f, 1.0f, 0.78f));
-
-    // Engine A: 6-Operator FM
-    p.push_back (std::make_unique<juce::AudioParameterInt> ("algo", "FM Algorithm", 1, 12, 1));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("engALevel", "Engine A Level", 0.0f, 1.0f, 0.85f));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("fmIndex", "FM Index", 0.0f, 1.0f, 0.35f));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("fmFeedback", "FM Feedback", 0.0f, 1.0f, 0.12f));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("fmRatio", "FM Ratio Scale", 0.5f, 4.0f, 1.0f));
-
-    // Engine B: Off / Modal / Wavetable / Analog
-    p.push_back (std::make_unique<juce::AudioParameterChoice> ("engBType", "Engine B Mode",
-        juce::StringArray { "OFF", "MODAL", "WAVETABLE", "ANALOG" }, 2));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("engBLevel", "Engine B Level", 0.0f, 1.0f, 0.55f));
-
-    // Modal Resonator
-    p.push_back (std::make_unique<juce::AudioParameterChoice> ("modalExc", "Modal Exciter",
-        juce::StringArray { "STRIKE", "BOW", "AIR" }, 0));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("modalDecay", "Modal Decay", 0.1f, 4.0f, 1.4f));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("modalGeo", "Modal Geometry", 0.0f, 1.0f, 0.3f));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("modalDamp", "Modal Damping", 0.0f, 1.0f, 0.4f));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("modalBright", "Modal Brightness", 0.0f, 1.0f, 0.6f));
-
-    // Wavetable
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("wtPos", "WT Position", 0.0f, 1.0f, 0.2f));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("wtMorph", "WT Morph A/B", 0.0f, 1.0f, 0.3f));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("wtFold", "WT Wavefold", 0.0f, 1.0f, 0.15f));
-
-    // Virtual Analog
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("vaPwm", "VA PWM", 0.05f, 0.95f, 0.3f));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("subLevel", "Sub Level", 0.0f, 1.0f, 0.18f));
-
-    // Filter + Envelope
-    p.push_back (std::make_unique<juce::AudioParameterChoice> ("filterType", "Filter Type",
-        juce::StringArray { "LP", "BP", "HP" }, 0));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("cutoff", "Filter Cutoff",
-        juce::NormalisableRange<float> (30.0f, 18000.0f, 0.1f, 0.3f), 3200.0f));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("reso", "Filter Resonance", 0.5f, 12.0f, 1.2f));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("drive", "Filter Drive", 0.0f, 1.0f, 0.15f));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("attack", "Attack", 0.001f, 2.0f, 0.008f));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("release", "Release", 0.01f, 3.0f, 0.35f));
-
-    // Stereo Tape Delay
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("delayMix", "Delay Mix", 0.0f, 1.0f, 0.2f));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("delayTime", "Delay Time", 0.05f, 0.8f, 0.28f));
-    p.push_back (std::make_unique<juce::AudioParameterFloat> ("delayFb", "Delay Feedback", 0.0f, 0.85f, 0.32f));
-
-    return { p.begin(), p.end() };
+    return ChromaParams::createParameterLayout();
 }
 
 ChromaAudioProcessor::ChromaAudioProcessor()
@@ -156,6 +110,18 @@ void ChromaAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock
         v.filter.setType (juce::dsp::StateVariableTPTFilterType::lowpass);
         v.filter.reset();
     }
+    juce::dsp::ProcessSpec stereoSpec { sampleRate, (juce::uint32) samplesPerBlock, 2 };
+    chorus.prepare (stereoSpec);
+    chorus.setCentreDelay (7.0f);
+    chorus.setFeedback (0.12f);
+    chorus.reset();
+
+    reverb.prepare (stereoSpec);
+    reverb.reset();
+
+    lfo1Phase = 0.0;
+    hasLastNote = false;
+
     const size_t maxDelay = (size_t) std::ceil (sampleRate * 1.0) + 16;
     delayL.assign (maxDelay, 0.0f);
     delayR.assign (maxDelay, 0.0f);
@@ -189,6 +155,14 @@ void ChromaAudioProcessor::queueNoteOff (int note)
     uiMidiQueue.addEvent (juce::MidiMessage::noteOff (1, juce::jlimit (0, 127, note)), 0);
 }
 
+void ChromaAudioProcessor::queueDrum (int drumId, float velocity)
+{
+    static constexpr int kDrumNotes[5] { 36, 38, 39, 42, 46 };
+    const int id = juce::jlimit (0, 4, drumId);
+    const juce::ScopedLock sl (uiMidiLock);
+    uiMidiQueue.addEvent (juce::MidiMessage::noteOn (10, kDrumNotes[id], juce::jlimit (0.05f, 1.0f, velocity)), 0);
+}
+
 float ChromaAudioProcessor::noteToFreq (int note) const noexcept
 {
     const int n = juce::jlimit (0, 127, note);
@@ -214,9 +188,21 @@ void ChromaAudioProcessor::triggerNote (int note, float velocity)
     target->note = note;
     target->velocity = juce::jlimit (0.05f, 1.0f, velocity);
     target->age = ++voiceCounter;
+    const float targetHz = noteToFreq (note);
+    const float tLog = std::log2 (std::max (1.0f, targetHz));
+    const float glideSec = *apvts.getRawParameterValue ("glide");
+    target->targetLogFreq = tLog;
+    target->logFreq = (glideSec > 0.004f && hasLastNote) ? lastLogFreq : tLog;
+    lastLogFreq = tLog;
+    hasLastNote = true;
+    lfo1RetrigPending = true;
+
     target->fmEnv = 1.0f;
     target->wtPhase = 0.0;
+    target->wtPhase2 = 0.0;
     target->vaPhase = 0.0;
+    target->vaPhase2 = 0.0;
+    target->ebSide = 0.0f;
     target->subPhase = 0.0;
     target->modalBurst = 1.0f;
     target->modalExcLp = 0.0f;
@@ -230,6 +216,18 @@ void ChromaAudioProcessor::releaseNote (int note)
     for (auto& v : voices)
         if (v.active && ! v.releasing && v.note == note)
             v.releasing = true;
+}
+
+float ChromaAudioProcessor::evalLFO (int wave, double phase) const noexcept
+{
+    const double p = phase - std::floor (phase);
+    switch (wave)
+    {
+        case 1:  return (float) (p < 0.5 ? (4.0 * p - 1.0) : (3.0 - 4.0 * p)); // TRI
+        case 2:  return (float) (2.0 * p - 1.0);                               // SAW
+        case 3:  return p < 0.5 ? 1.0f : -1.0f;                                // SQUARE
+        default: return std::sin ((float) (kTwoPi * p));                       // SINE
+    }
 }
 
 float ChromaAudioProcessor::evalFM6 (Voice& v, int algo, float freq, float fmIndex, float fb, float ratioScale, float modEnv) noexcept
@@ -373,43 +371,135 @@ float ChromaAudioProcessor::evalModal (Voice& v, float freq, int excType, float 
     return sum * 0.35f;
 }
 
-float ChromaAudioProcessor::evalWavetable (Voice& v, float freq, float pos, float morph, float fold) noexcept
+float ChromaAudioProcessor::evalWavetable (Voice& v, float freq, float pos, float morph, float fold, float detuneCents) noexcept
 {
-    v.wtPhase += freq / sr;
-    v.wtPhase -= std::floor (v.wtPhase);
-    const float a = readWavetable (0, pos, v.wtPhase);
-    const float b = readWavetable (1, pos, v.wtPhase);
-    float y = a + (b - a) * morph;
-    if (fold > 0.001f)
+    const float det = std::pow (2.0f, detuneCents / 1200.0f);
+    v.wtPhase  += (freq / det) / sr;
+    v.wtPhase  -= std::floor (v.wtPhase);
+    v.wtPhase2 += (freq * det) / sr;
+    v.wtPhase2 -= std::floor (v.wtPhase2);
+
+    const float y1 = readWavetable (0, pos, v.wtPhase)  * (1.0f - morph) + readWavetable (1, pos, v.wtPhase)  * morph;
+    const float y2 = readWavetable (0, pos, v.wtPhase2) * (1.0f - morph) + readWavetable (1, pos, v.wtPhase2) * morph;
+
+    auto applyFold = [fold] (float y) noexcept -> float
     {
+        if (fold <= 0.001f) return y;
         const float g = 1.0f + fold * 3.0f;
-        float x = y * g;
-        x = std::fmod (x + 1.0f, 4.0f);
+        float x = std::fmod (y * g + 1.0f, 4.0f);
         if (x < 0.0f) x += 4.0f;
-        y = std::abs (x - 2.0f) - 1.0f;
-    }
-    return y;
+        return std::abs (x - 2.0f) - 1.0f;
+    };
+
+    const float f1 = applyFold (y1);
+    const float f2 = applyFold (y2);
+    v.ebSide = 0.5f * (f1 - f2);
+    return 0.5f * (f1 + f2);
 }
 
-float ChromaAudioProcessor::evalAnalog (Voice& v, float freq, float pwm, float subLevel) noexcept
+float ChromaAudioProcessor::evalAnalog (Voice& v, float freq, float pwm, float subLevel, float detuneCents) noexcept
 {
-    const double dt = freq / sr;
-    v.vaPhase += dt;
-    v.vaPhase -= std::floor (v.vaPhase);
-    v.subPhase += dt * 0.5;
-    v.subPhase -= std::floor (v.subPhase);
+    const float det = std::pow (2.0f, detuneCents / 1200.0f);
+    const double dt1 = (freq / det) / sr;
+    const double dt2 = (freq * det) / sr;
+    v.vaPhase  += dt1; v.vaPhase  -= std::floor (v.vaPhase);
+    v.vaPhase2 += dt2; v.vaPhase2 -= std::floor (v.vaPhase2);
+    v.subPhase += (freq / sr) * 0.5; v.subPhase -= std::floor (v.subPhase);
 
-    auto polyBlep = [dt] (double t) noexcept -> double
+    auto polyBlep = [] (double t, double dt) noexcept -> double
     {
         if (t < dt) { t /= dt; return t + t - t * t - 1.0; }
         if (t > 1.0 - dt) { t = (t - 1.0) / dt; return t * t + t + t + 1.0; }
         return 0.0;
     };
 
-    double saw = 2.0 * v.vaPhase - 1.0 - polyBlep (v.vaPhase);
-    double sq = (v.vaPhase < pwm ? 1.0 : -1.0) + polyBlep (v.vaPhase) - polyBlep (std::fmod (v.vaPhase + 1.0 - pwm, 1.0));
-    float sub = std::sin ((float) (kTwoPi * v.subPhase)) * subLevel;
-    return float (saw * 0.45 + sq * 0.35 + sub);
+    const double saw1 = 2.0 * v.vaPhase  - 1.0 - polyBlep (v.vaPhase,  dt1);
+    const double saw2 = 2.0 * v.vaPhase2 - 1.0 - polyBlep (v.vaPhase2, dt2);
+    const double sq1  = (v.vaPhase  < pwm ? 1.0 : -1.0) + polyBlep (v.vaPhase,  dt1) - polyBlep (std::fmod (v.vaPhase  + 1.0 - pwm, 1.0), dt1);
+    const double sq2  = (v.vaPhase2 < pwm ? 1.0 : -1.0) + polyBlep (v.vaPhase2, dt2) - polyBlep (std::fmod (v.vaPhase2 + 1.0 - pwm, 1.0), dt2);
+
+    const float o1 = float (saw1 * 0.45 + sq1 * 0.35);
+    const float o2 = float (saw2 * 0.45 + sq2 * 0.35);
+    const float sub = std::sin ((float) (kTwoPi * v.subPhase)) * subLevel;
+    v.ebSide = 0.5f * (o1 - o2);
+    return 0.5f * (o1 + o2) + sub;
+}
+
+void ChromaAudioProcessor::triggerDrum (int drumId, float velocity) noexcept
+{
+    DrumVoice* slot = &drumVoices[0];
+    for (auto& d : drumVoices)
+    {
+        if (! d.active) { slot = &d; break; }
+        if (d.time > slot->time) slot = &d;
+    }
+    slot->active = true;
+    slot->type = juce::jlimit (0, 4, drumId);
+    slot->time = 0.0f;
+    slot->amp = 1.0f;
+    slot->vel = juce::jlimit (0.05f, 1.0f, velocity);
+    slot->phase = 0.0;
+    slot->filtState = 0.0f;
+    slot->filtState2 = 0.0f;
+}
+
+float ChromaAudioProcessor::renderDrums (float drumLevel) noexcept
+{
+    if (drumLevel <= 0.001f) return 0.0f;
+    const float dt = 1.0f / (float) sr;
+    float sum = 0.0f;
+
+    for (auto& d : drumVoices)
+    {
+        if (! d.active) continue;
+        d.time += dt;
+        float out = 0.0f;
+
+        if (d.type == 0) // KICK
+        {
+            const float f = 42.0f + 103.0f * std::exp (-d.time * 28.0f);
+            d.phase += (double) f * dt;
+            d.phase -= std::floor (d.phase);
+            const float env = std::exp (-d.time * 16.0f);
+            out = std::sin ((float) (kTwoPi * d.phase)) * env * 0.9f;
+            if (d.time > 0.35f) d.active = false;
+        }
+        else if (d.type == 1) // SNARE
+        {
+            const float n = nextNoise();
+            d.filtState += (n - d.filtState) * 0.25f;
+            const float bp = d.filtState - d.filtState2;
+            d.filtState2 += (d.filtState - d.filtState2) * 0.12f;
+            const float bf = 95.0f + 95.0f * std::exp (-d.time * 40.0f);
+            d.phase += (double) bf * dt;
+            d.phase -= std::floor (d.phase);
+            const float tri = (float) (d.phase < 0.5 ? (4.0 * d.phase - 1.0) : (3.0 - 4.0 * d.phase));
+            out = bp * std::exp (-d.time * 24.0f) * 0.7f + tri * std::exp (-d.time * 32.0f) * 0.4f;
+            if (d.time > 0.25f) d.active = false;
+        }
+        else if (d.type == 2) // CLAP (3-burst envelope)
+        {
+            const float n = nextNoise();
+            d.filtState += (n - d.filtState) * 0.22f;
+            float e = 0.0f;
+            if (d.time < 0.014f) e = std::exp (-d.time * 80.0f) * 0.7f;
+            else if (d.time < 0.028f) e = std::exp (-(d.time - 0.014f) * 80.0f) * 0.75f;
+            else e = std::exp (-(d.time - 0.028f) * 26.0f) * 0.9f;
+            out = (n - d.filtState) * e * 0.45f;
+            if (d.time > 0.24f) d.active = false;
+        }
+        else // 3=CLOSED HAT, 4=OPEN HAT
+        {
+            const float n = nextNoise();
+            const float hp = n - d.filtState;
+            d.filtState += (n - d.filtState) * (d.type == 3 ? 0.45f : 0.35f);
+            const float decayRate = d.type == 3 ? 75.0f : 18.0f;
+            out = hp * std::exp (-d.time * decayRate) * (d.type == 3 ? 0.28f : 0.32f);
+            if (d.time > (d.type == 3 ? 0.09f : 0.28f)) d.active = false;
+        }
+        sum += out * d.vel;
+    }
+    return sum * drumLevel;
 }
 
 void ChromaAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
@@ -429,7 +519,17 @@ void ChromaAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
     for (const auto meta : midiMessages)
     {
         const auto msg = meta.getMessage();
-        if (msg.isNoteOn())        triggerNote (msg.getNoteNumber(), msg.getFloatVelocity());
+        if (msg.isNoteOn())
+        {
+            if (msg.getChannel() == 10)
+            {
+                const int mn = msg.getNoteNumber();
+                const int dId = mn == 36 ? 0 : (mn == 38 ? 1 : (mn == 39 ? 2 : (mn == 42 ? 3 : (mn == 46 ? 4 : -1))));
+                if (dId >= 0) triggerDrum (dId, msg.getFloatVelocity());
+                else triggerNote (mn, msg.getFloatVelocity());
+            }
+            else triggerNote (msg.getNoteNumber(), msg.getFloatVelocity());
+        }
         else if (msg.isNoteOff())  releaseNote (msg.getNoteNumber());
         else if (msg.isAllNotesOff() || msg.isAllSoundOff())
             for (auto& v : voices) v.releasing = true;
@@ -437,7 +537,23 @@ void ChromaAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
             pitchBendSemis = ((msg.getPitchWheelValue() - 8192) / 8192.0f) * 2.0f;
     }
 
-    const float master    = *apvts.getRawParameterValue ("master");
+    const float master      = *apvts.getRawParameterValue ("master");
+    const float glideSec    = *apvts.getRawParameterValue ("glide");
+    const int lfo1Wave      = (int) *apvts.getRawParameterValue ("lfo1Wave");
+    const float lfo1Rate    = *apvts.getRawParameterValue ("lfo1Rate");
+    const bool lfo1Retrig   = *apvts.getRawParameterValue ("lfo1Retrig") > 0.5f;
+    const float lfo1Pitch   = *apvts.getRawParameterValue ("lfo1Pitch");
+    const float lfo1Cutoff  = *apvts.getRawParameterValue ("lfo1Cutoff");
+    const float lfo1FmIdx   = *apvts.getRawParameterValue ("lfo1FmIndex");
+    const float lfo1Amp     = *apvts.getRawParameterValue ("lfo1Amp");
+    const bool chorusOn     = *apvts.getRawParameterValue ("chorusOn") > 0.5f;
+    const float chorusRate  = *apvts.getRawParameterValue ("chorusRate");
+    const float chorusDepth = *apvts.getRawParameterValue ("chorusDepth");
+    const float chorusMix   = *apvts.getRawParameterValue ("chorusMix");
+    const bool reverbOn     = *apvts.getRawParameterValue ("reverbOn") > 0.5f;
+    const float reverbSize  = *apvts.getRawParameterValue ("reverbSize");
+    const float reverbDamp  = *apvts.getRawParameterValue ("reverbDamp");
+    const float reverbMix   = *apvts.getRawParameterValue ("reverbMix");
     const int algo        = (int) *apvts.getRawParameterValue ("algo");
     const float engALvl   = *apvts.getRawParameterValue ("engALevel");
     const float fmIndex   = *apvts.getRawParameterValue ("fmIndex");
@@ -446,6 +562,10 @@ void ChromaAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
 
     const int engBType    = (int) *apvts.getRawParameterValue ("engBType");
     const float engBLvl   = *apvts.getRawParameterValue ("engBLevel");
+    const float engBWidth = *apvts.getRawParameterValue ("engBWidth");
+    const float wtDetune  = *apvts.getRawParameterValue ("wtDetune");
+    const float vaDetune  = *apvts.getRawParameterValue ("vaDetune");
+    const float drumLvl   = *apvts.getRawParameterValue ("drumLevel");
     const int modalExc    = (int) *apvts.getRawParameterValue ("modalExc");
     const float mDecay    = *apvts.getRawParameterValue ("modalDecay");
     const float mGeo      = *apvts.getRawParameterValue ("modalGeo");
@@ -480,19 +600,37 @@ void ChromaAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
     const int dBufSize = (int) delayL.size();
     const int dSamples = juce::jlimit (1, dBufSize - 1, (int) (dTime * sr));
 
+    if (lfo1Retrig && lfo1RetrigPending)
+        lfo1Phase = 0.0;
+    lfo1RetrigPending = false;
+
+    const float glideCoef = glideSec > 0.004f ? (1.0f - std::exp (-1.0f / (float) (glideSec * sr))) : 1.0f;
+    const double lfoInc = (double) lfo1Rate / sr;
+    const float bendMul = std::pow (2.0f, pitchBendSemis / 12.0f);
+
     for (auto& v : voices)
     {
         if (! v.active) continue;
         v.filter.setType (fType);
-        v.filter.setCutoffFrequency (cutoff);
         v.filter.setResonance (reso);
     }
 
     auto* outL = buffer.getWritePointer (0);
     auto* outR = buffer.getWritePointer (1);
+    const int numSamples = buffer.getNumSamples();
 
-    for (int i = 0; i < buffer.getNumSamples(); ++i)
+    for (int i = 0; i < numSamples; ++i)
     {
+        lfo1Phase += lfoInc;
+        lfo1Phase -= std::floor (lfo1Phase);
+        const float lfoVal = evalLFO (lfo1Wave, lfo1Phase);
+
+        const float modPitchMul = std::pow (2.0f, (lfoVal * lfo1Pitch * 2.0f) / 12.0f);
+        const float modCutoff   = juce::jlimit (30.0f, 18000.0f, cutoff * std::pow (2.0f, lfoVal * lfo1Cutoff * 3.0f));
+        const float modFmIndex  = juce::jlimit (0.0f, 1.0f, fmIndex + lfoVal * lfo1FmIdx * 0.65f);
+        const float modAmpMul   = 1.0f - lfo1Amp * 0.5f * (0.5f - 0.5f * lfoVal);
+        const bool updateCut    = ((i & 7) == 0);
+
         float sumL = 0.0f, sumR = 0.0f;
         for (auto& v : voices)
         {
@@ -505,34 +643,80 @@ void ChromaAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
             }
             v.fmEnv *= modMul;
 
-            const float freq = noteToFreq (v.note);
-            float sigA = engALvl > 0.001f ? evalFM6 (v, algo, freq, fmIndex, fmFb, fmRatio, v.fmEnv) * engALvl : 0.0f;
+            if (updateCut)
+                v.filter.setCutoffFrequency (modCutoff);
+
+            v.logFreq += (v.targetLogFreq - v.logFreq) * glideCoef;
+            const float freq = std::pow (2.0f, v.logFreq) * bendMul * modPitchMul;
+
+            float sigA = engALvl > 0.001f ? evalFM6 (v, algo, freq, modFmIndex, fmFb, fmRatio, v.fmEnv) * engALvl : 0.0f;
             float sigB = 0.0f;
             if (engBLvl > 0.001f)
             {
-                if (engBType == 1)      sigB = evalModal (v, freq, modalExc, mDecay, mGeo, mDamp, mBright) * engBLvl;
-                else if (engBType == 2) sigB = evalWavetable (v, freq, wtPos, wtMorph, wtFold) * engBLvl;
-                else if (engBType == 3) sigB = evalAnalog (v, freq, vaPwm, subLvl) * engBLvl;
+                if (engBType == 1)      { v.ebSide = 0.0f; sigB = evalModal (v, freq, modalExc, mDecay, mGeo, mDamp, mBright) * engBLvl; }
+                else if (engBType == 2) sigB = evalWavetable (v, freq, wtPos, wtMorph, wtFold, wtDetune) * engBLvl;
+                else if (engBType == 3) sigB = evalAnalog (v, freq, vaPwm, subLvl, vaDetune) * engBLvl;
             }
 
-            float s = std::tanh ((sigA + sigB) * driveGain) * v.ebEnv * v.velocity * 0.22f;
+            float s = std::tanh ((sigA + sigB) * driveGain) * v.ebEnv * v.velocity * modAmpMul * 0.22f;
             s = v.filter.processSample (0, s);
+            const float side = v.ebSide * engBLvl * engBWidth * v.ebEnv * v.velocity * modAmpMul * 0.16f;
 
             const float pan = juce::jlimit (-1.0f, 1.0f, (v.note - 60) / 36.0f) * 0.35f;
-            sumL += s * (0.707f - pan * 0.25f);
-            sumR += s * (0.707f + pan * 0.25f);
+            sumL += s * (0.707f - pan * 0.25f) + side;
+            sumR += s * (0.707f + pan * 0.25f) - side;
         }
 
+        const float drumSig = renderDrums (drumLvl) * 0.45f;
+        outL[i] = sumL + drumSig;
+        outR[i] = sumR + drumSig;
+    }
+
+    // Master FX Chain: Stereo Chorus -> Ping-Pong Tape Delay -> Stereo Reverb -> Master Limit
+    if (chorusOn && chorusMix > 0.001f)
+    {
+        chorus.setRate (chorusRate);
+        chorus.setDepth (chorusDepth);
+        chorus.setMix (chorusMix);
+        juce::dsp::AudioBlock<float> chBlock (buffer);
+        juce::dsp::ProcessContextReplacing<float> chCtx (chBlock);
+        chorus.process (chCtx);
+    }
+
+    for (int i = 0; i < numSamples; ++i)
+    {
+        const float inL = outL[i];
+        const float inR = outR[i];
         int readIdx = delayWrite - dSamples;
         if (readIdx < 0) readIdx += dBufSize;
         const float dl = delayL[(size_t) readIdx];
         const float dr = delayR[(size_t) readIdx];
-        delayL[(size_t) delayWrite] = sumL + dr * dFb;
-        delayR[(size_t) delayWrite] = sumR + dl * dFb;
+        delayL[(size_t) delayWrite] = inL + dr * dFb;
+        delayR[(size_t) delayWrite] = inR + dl * dFb;
         if (++delayWrite >= dBufSize) delayWrite = 0;
+        outL[i] = inL + dl * dMix;
+        outR[i] = inR + dr * dMix;
+    }
 
-        outL[i] = std::tanh ((sumL + dl * dMix) * master);
-        outR[i] = std::tanh ((sumR + dr * dMix) * master);
+    if (reverbOn && reverbMix > 0.001f)
+    {
+        juce::dsp::Reverb::Parameters rp;
+        rp.roomSize   = juce::jmap (juce::jlimit (0.4f, 4.0f, reverbSize), 0.4f, 4.0f, 0.15f, 0.96f);
+        rp.damping    = juce::jlimit (0.0f, 1.0f, reverbDamp);
+        rp.wetLevel   = juce::jlimit (0.0f, 1.0f, reverbMix) * 0.85f;
+        rp.dryLevel   = 1.0f - juce::jlimit (0.0f, 1.0f, reverbMix) * 0.45f;
+        rp.width      = 1.0f;
+        rp.freezeMode = 0.0f;
+        reverb.setParameters (rp);
+        juce::dsp::AudioBlock<float> rvBlock (buffer);
+        juce::dsp::ProcessContextReplacing<float> rvCtx (rvBlock);
+        reverb.process (rvCtx);
+    }
+
+    for (int i = 0; i < numSamples; ++i)
+    {
+        outL[i] = std::tanh (outL[i] * master);
+        outR[i] = std::tanh (outR[i] * master);
     }
 }
 

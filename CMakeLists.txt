@@ -64,3 +64,26 @@ target_link_libraries(ChromaSynth
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags
 )
+
+option(CHROMA_BUILD_TESTS "Build headless DSP parity renderer" OFF)
+if(CHROMA_BUILD_TESTS)
+    juce_add_console_app(ChromaRenderTest PRODUCT_NAME "ChromaRenderTest")
+    target_sources(ChromaRenderTest PRIVATE
+        Tests/RenderPatch.cpp
+        Source/PluginProcessor.cpp
+        Source/PluginEditor.cpp
+    )
+    target_compile_definitions(ChromaRenderTest PRIVATE
+        JUCE_USE_CURL=0
+        JUCE_WEB_BROWSER=1
+        JUCE_VST3_CAN_REPLACE_VST2=0
+    )
+    target_link_libraries(ChromaRenderTest PRIVATE
+        ChromaWebAssets
+        juce::juce_audio_formats
+        juce::juce_audio_processors
+        juce::juce_audio_utils
+        juce::juce_dsp
+        juce::juce_gui_extra
+    )
+endif()

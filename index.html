@@ -695,6 +695,8 @@ body.midi-learning input[type="range"][data-path].learning-target{outline:2px so
 .btn.stems{border-color:rgba(45,212,191,.5);color:#5eead4;background:rgba(45,212,191,.1)}
 .btn.stems:hover{background:rgba(45,212,191,.22);color:#fff}
 
+/* Hide web-only controls when running inside the JUCE VST3/AU/Standalone plugin */
+body.is-juce-plugin .plugin-hide { display: none !important; }
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#06080f">
@@ -751,7 +753,7 @@ body.midi-learning input[type="range"][data-path].learning-target{outline:2px so
       <input type="file" id="importFile" accept=".json,application/json" class="hidden">
       <button class="btn" id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶</button>
       <button class="btn" id="redoBtn" title="Redo (Ctrl+Shift+Z)" disabled>↷</button>
-      <button class="btn share" id="shareBtn" title="Copy shareable patch link">SHARE</button>
+      <button class="btn share plugin-hide" id="shareBtn" title="Copy shareable patch link">SHARE</button>
       <button class="btn" id="randBtn" title="Randomize patch">🎲 RAND</button>
       <button class="btn rec" id="recBtn"><span class="dotr"></span><span id="recLabel">REC</span><span id="recTime"></span></button>
     </div>
@@ -857,7 +859,7 @@ body.midi-learning input[type="range"][data-path].learning-target{outline:2px so
           <button type="button" class="btn" id="midiExportBtn">EXPORT .MID ↓</button>
           <select id="wavBarsSel" aria-label="WAV bars"><option value="1">1 BAR</option><option value="2" selected>2 BARS</option><option value="4">4 BARS</option><option value="8">8 BARS</option></select>
           <button type="button" class="btn wav" id="wavExportBtn"><span class="dotr" style="width:7px;height:7px;border-radius:50%;background:currentColor"></span><span id="wavExportLbl">RENDER WAV</span></button>
-          <button type="button" class="btn stems" id="stemsExportBtn" title="Export 3 separate synced WAV stems: Synth+FX, Drums, and Master"><span id="stemsExportLbl">RENDER STEMS (3×)</span></button>
+          <button type="button" class="btn stems plugin-hide" id="stemsExportBtn" title="Export 3 separate synced WAV stems: Synth+FX, Drums, and Master"><span id="stemsExportLbl">RENDER STEMS (3×)</span></button>
         </div>
         <div class="midi-info" id="midiInfo">Import a Standard MIDI File (.mid) to audition any track through CHROMA, send its notes to the sequencer, or render uncompressed 16-bit stereo WAV.</div>
       </div>
@@ -1044,6 +1046,7 @@ body.midi-learning input[type="range"][data-path].learning-target{outline:2px so
       <div class="gr-row"><span class="lbl">DSP CPU</span><div class="gr-track"><div class="cpu-fill" id="cpuFill"></div></div><span class="gr-val" id="cpuVal">0%</span></div>
       <div class="gr-row"><span class="lbl">LIMITER</span><div class="gr-track"><div class="gr-fill" id="grFill"></div></div><span class="gr-val"></span></div>
       <div class="midi-chip" id="midiChip">MIDI: —</div>
+      <div class="plugin-hide">
       <div class="p1-subhead"><span>MIDI LEARN &amp; OUT</span><span class="p1-badge muted" id="midiMapCount">MAP: 0</span></div>
       <div class="p1-row">
         <button type="button" class="p1-btn" id="midiLearnBtn" title="Click, select any slider, then move a hardware MIDI CC knob">LEARN</button>
@@ -1057,6 +1060,7 @@ body.midi-learning input[type="range"][data-path].learning-target{outline:2px so
           <option value="8">CH 9</option><option value="9">CH 10</option><option value="10">CH 11</option><option value="11">CH 12</option>
           <option value="12">CH 13</option><option value="13">CH 14</option><option value="14">CH 15</option><option value="15">CH 16</option>
         </select>
+      </div>
       </div>
     </section>
 
@@ -1747,11 +1751,106 @@ class FM extends AudioWorkletProcessor{
 registerProcessor('fm-synth',FM);
 `;
 
+/* JUCE 8 native plugin bridge (auto-detected via window.__JUCE__) */
+const IS_JUCE_PLUGIN = !!(typeof window !== "undefined" && window.__JUCE__ && window.__JUCE__.backend);
+if (IS_JUCE_PLUGIN) document.body.classList.add("is-juce-plugin");
+
+/* <CHROMA_PARAMS_START> */
+const CHROMA_PARAM_DEFS=[{"id":"master","type":"float","webPath":"master","default":0.78,"min":0.0,"max":1.0},{"id":"glide","type":"float","webPath":"glide","default":0.0,"min":0.0,"max":0.4},{"id":"algo","type":"int","webPath":"algo","default":1,"min":1,"max":12},{"id":"engALevel","type":"float","webPath":"engA.level","default":0.85,"min":0.0,"max":1.0},{"id":"fmIndex","type":"float","webPath":"ops.1.level","default":0.35,"min":0.0,"max":1.0},{"id":"fmFeedback","type":"float","webPath":"feedback","default":0.12,"min":0.0,"max":1.0},{"id":"fmRatio","type":"float","webPath":"ops.1.ratio","default":1.0,"min":0.5,"max":4.0},{"id":"engBType","type":"choice","webPath":"engB.type","default":2,"webChoices":["off","modal","wt","va"]},{"id":"engBLevel","type":"float","webPath":"engB.level","default":0.55,"min":0.0,"max":1.0},{"id":"engBWidth","type":"float","webPath":"engB.width","default":0.6,"min":0.0,"max":1.0},{"id":"modalExc","type":"choice","webPath":"engB.modal.exc","default":0,"webChoices":["strike","bow","air"]},{"id":"modalDecay","type":"float","webPath":"engB.modal.decay","default":1.4,"min":0.1,"max":4.0},{"id":"modalGeo","type":"float","webPath":"engB.modal.geo","default":0.3,"min":0.0,"max":1.0},{"id":"modalDamp","type":"float","webPath":"engB.modal.damp","default":0.4,"min":0.0,"max":1.0},{"id":"modalBright","type":"float","webPath":"engB.modal.bright","default":0.6,"min":0.0,"max":1.0},{"id":"wtPos","type":"float","webPath":"engB.wt.pos","default":0.2,"min":0.0,"max":1.0},{"id":"wtMorph","type":"float","webPath":"engB.wt.morph","default":0.3,"min":0.0,"max":1.0},{"id":"wtFold","type":"float","webPath":"engB.wt.fold","default":0.15,"min":0.0,"max":1.0},{"id":"wtDetune","type":"float","webPath":"engB.wt.detune","default":8.0,"min":0.0,"max":50.0},{"id":"vaPwm","type":"float","webPath":"engB.va.pwm","default":0.3,"min":0.05,"max":0.95},{"id":"vaDetune","type":"float","webPath":"engB.va.detune","default":12.0,"min":0.0,"max":50.0},{"id":"subLevel","type":"float","webPath":"util.sub","default":0.18,"min":0.0,"max":1.0},{"id":"filterType","type":"choice","webPath":"filter.type","default":0,"webChoices":["lowpass","bandpass","highpass"]},{"id":"cutoff","type":"float","webPath":"filter.cutoff","default":3200.0,"min":30.0,"max":18000.0},{"id":"reso","type":"float","webPath":"filter.q","default":1.2,"min":0.5,"max":12.0},{"id":"drive","type":"float","webPath":"filter.drive","default":0.15,"min":0.0,"max":1.0},{"id":"attack","type":"float","webPath":"engB.env.a","default":0.008,"min":0.001,"max":2.0},{"id":"release","type":"float","webPath":"engB.env.r","default":0.35,"min":0.01,"max":3.0},{"id":"lfo1Wave","type":"choice","webPath":"lfos.0.wave","default":0,"webChoices":["sine","triangle","sawtooth","square"]},{"id":"lfo1Rate","type":"float","webPath":"lfos.0.rate","default":5.0,"min":0.05,"max":20.0},{"id":"lfo1Retrig","type":"bool","webPath":"lfos.0.retrig","default":false},{"id":"lfo1Pitch","type":"float","webPath":"mod.lfo1.pitch","default":0.04,"min":-1.0,"max":1.0},{"id":"lfo1Cutoff","type":"float","webPath":"mod.lfo1.cutoff","default":0.0,"min":-1.0,"max":1.0},{"id":"lfo1FmIndex","type":"float","webPath":"mod.lfo1.index","default":0.0,"min":-1.0,"max":1.0},{"id":"lfo1Amp","type":"float","webPath":"mod.lfo1.amp","default":0.0,"min":0.0,"max":1.0},{"id":"chorusOn","type":"bool","webPath":"fx.chorus.on","default":false},{"id":"chorusRate","type":"float","webPath":"fx.chorus.rate","default":0.6,"min":0.1,"max":4.0},{"id":"chorusDepth","type":"float","webPath":"fx.chorus.depth","default":0.5,"min":0.0,"max":1.0},{"id":"chorusMix","type":"float","webPath":"fx.chorus.mix","default":0.35,"min":0.0,"max":1.0},{"id":"delayMix","type":"float","webPath":"fx.delay.mix","default":0.2,"min":0.0,"max":1.0},{"id":"delayTime","type":"float","webPath":"fx.delay.time","default":0.28,"min":0.05,"max":0.8},{"id":"delayFb","type":"float","webPath":"fx.delay.feedback","default":0.32,"min":0.0,"max":0.85},{"id":"reverbOn","type":"bool","webPath":"fx.reverb.on","default":true},{"id":"reverbSize","type":"float","webPath":"fx.reverb.size","default":2.2,"min":0.4,"max":4.0},{"id":"reverbDamp","type":"float","webPath":"fx.reverb.damp","default":0.5,"min":0.0,"max":1.0},{"id":"reverbMix","type":"float","webPath":"fx.reverb.mix","default":0.24,"min":0.0,"max":1.0},{"id":"drumLevel","type":"float","webPath":"drum.level","default":0.7,"min":0.0,"max":1.0}];
+/* <CHROMA_PARAMS_END> */
+
+const _jucePendingPromises = new Map();
+let _juceResultCounter = 1;
+if (IS_JUCE_PLUGIN) {
+  window.__JUCE__.backend.addEventListener("__juce__complete", ev => {
+    if (!ev || !ev.promiseId) return;
+    const entry = _jucePendingPromises.get(ev.promiseId);
+    if (entry) { _jucePendingPromises.delete(ev.promiseId); entry.resolve(ev.result); }
+  });
+}
+function juceCall(name, ...params) {
+  if (!IS_JUCE_PLUGIN) return Promise.resolve(null);
+  return new Promise(resolve => {
+    const resultId = _juceResultCounter++;
+    _jucePendingPromises.set(resultId, { resolve });
+    window.__JUCE__.backend.emitEvent("__juce__invoke", { name, params, resultId });
+  });
+}
+
+let _chromaFromHostDepth = 0;
+function _webPathToCppValue(def, val) {
+  if (def.type === "bool") return val ? 1 : 0;
+  if (def.type === "choice" && Array.isArray(def.webChoices)) {
+    const idx = def.webChoices.indexOf(val);
+    return idx >= 0 ? idx : def.default;
+  }
+  const num = Number(val);
+  return Number.isFinite(num) ? num : def.default;
+}
+function _cppValueToWebValue(def, val) {
+  if (def.type === "bool") return Number(val) > 0.5 || val === true;
+  if (def.type === "choice" && Array.isArray(def.webChoices)) {
+    const idx = Math.max(0, Math.min(def.webChoices.length - 1, Math.round(Number(val) || 0)));
+    return def.webChoices[idx];
+  }
+  if (def.type === "int") return Math.round(Number(val));
+  return Number(val);
+}
+const _LFO1_DST_MAP = { pitch: "lfo1Pitch", cutoff: "lfo1Cutoff", index: "lfo1FmIndex", amp: "lfo1Amp" };
+function pushLfo1RoutesToJuce() {
+  if (!IS_JUCE_PLUGIN || _chromaFromHostDepth > 0) return;
+  const sums = { lfo1Pitch: 0, lfo1Cutoff: 0, lfo1FmIndex: 0, lfo1Amp: 0 };
+  const routes = S("mod.routes");
+  if (Array.isArray(routes)) {
+    for (const r of routes) {
+      if (r && r.src === "lfo1" && _LFO1_DST_MAP[r.dst]) {
+        const key = _LFO1_DST_MAP[r.dst];
+        sums[key] += Number(r.amt) || 0;
+      }
+    }
+  }
+  juceCall("setParam", "lfo1Pitch", Math.max(-1, Math.min(1, sums.lfo1Pitch)));
+  juceCall("setParam", "lfo1Cutoff", Math.max(-1, Math.min(1, sums.lfo1Cutoff)));
+  juceCall("setParam", "lfo1FmIndex", Math.max(-1, Math.min(1, sums.lfo1FmIndex)));
+  juceCall("setParam", "lfo1Amp", Math.max(0, Math.min(1, sums.lfo1Amp)));
+}
+function pushMappedParamsToJuce(changedPath) {
+  if (!IS_JUCE_PLUGIN || _chromaFromHostDepth > 0) return;
+  if (changedPath === "*" || changedPath.startsWith("mod.routes")) pushLfo1RoutesToJuce();
+  for (const def of CHROMA_PARAM_DEFS) {
+    if (def.webPath.startsWith("mod.lfo1.")) continue;
+    if (changedPath === "*" || changedPath === def.webPath ||
+        changedPath.startsWith(def.webPath + ".") || def.webPath.startsWith(changedPath + ".")) {
+      const raw = S(def.webPath);
+      if (raw !== undefined) juceCall("setParam", def.id, _webPathToCppValue(def, raw));
+    }
+  }
+}
+function applyHostParamUpdates(updates) {
+  if (!updates || typeof updates !== "object") return;
+  _chromaFromHostDepth++;
+  try {
+    for (const def of CHROMA_PARAM_DEFS) {
+      if (Object.prototype.hasOwnProperty.call(updates, def.id)) {
+        const wv = _cppValueToWebValue(def, updates[def.id]);
+        if (S(def.webPath) !== wv) store.set(def.webPath, wv);
+      }
+    }
+  } finally {
+    _chromaFromHostDepth--;
+  }
+}
+if (IS_JUCE_PLUGIN) {
+  window.__CHROMA_FROM_HOST__ = applyHostParamUpdates;
+  window.__JUCE__.backend.addEventListener("chromaParams", applyHostParamUpdates);
+}
+
 /* audio glue */
 function post(m){if(node&&audioReady)node.port.postMessage(m);else pendingMsgs.push(m);}
 let _stateRaf=0;
 function postState(){if(_stateRaf)return;_stateRaf=requestAnimationFrame(()=>{_stateRaf=0;post({type:"state",s:store.state});});}
 function ensureAudio(){
+  if(IS_JUCE_PLUGIN){audioReady=true;updateStatus();return;}
   if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){toast("Web Audio unsupported","err");return;}
     try{actx=new AC({latencyHint:"playback"});}catch(_){actx=new AC();}if(actx.state==="suspended")actx.resume().catch(()=>{});
     buildMainChain();initWorklet();}
@@ -1881,6 +1980,7 @@ function regenIR(){if(!fx)return;clearTimeout(irTimer);
 store.subscribe("*",path=>{
   if(path==="patch")return;
   const m=p=>path==="*"||path===p||path.startsWith(p+".")||p.startsWith(path+".");
+  if(IS_JUCE_PLUGIN){pushMappedParamsToJuce(path);return;}
   if(!actx)return;postState();
   if(m("master"))masterGain.gain.setTargetAtTime(muted?0:S("master"),actx.currentTime,.02);
   if(m("fx")){applyFxAll();if(m("fx.reverb.size")||m("fx.reverb.damp"))regenIR();}
@@ -1889,8 +1989,8 @@ store.subscribe("*",path=>{
 });
 
 /* note routing */
-function rawNoteOn(note,vel,seq){ensureAudio();post({type:"on",note,vel,t:seq||0});sendMidiOutNoteOn(note,vel,seq||0);lastNote=note;refreshNoteInfo();}
-function rawNoteOff(note,t){post({type:"off",note,t:t||0});sendMidiOutNoteOff(note,t||0);}
+function rawNoteOn(note,vel,seq){if(IS_JUCE_PLUGIN){juceCall("noteOn",note,vel);lastNote=note;refreshNoteInfo();return;}ensureAudio();post({type:"on",note,vel,t:seq||0});sendMidiOutNoteOn(note,vel,seq||0);lastNote=note;refreshNoteInfo();}
+function rawNoteOff(note,t){if(IS_JUCE_PLUGIN){juceCall("noteOff",note);return;}post({type:"off",note,t:t||0});sendMidiOutNoteOff(note,t||0);}
 function addSrc(n,src){if(!heldSources.has(n))heldSources.set(n,new Set());heldSources.get(n).add(src);}
 function delSrc(n,src){const s=heldSources.get(n);if(!s)return true;s.delete(src);if(s.size===0){heldSources.delete(n);return true;}return false;}
 function pressNote(note,src,vel){
@@ -2443,7 +2543,16 @@ function refreshNoteInfo(){const running=actx&&actx.state==="running";
   else if(lastNote!==null){noteNameEl.textContent=noteLabel(lastNote);
     noteInfoEl.textContent=midiToFreq(lastNote).toFixed(1)+" Hz · "+SCALE_LABELS[S("scale.type")]+" · B:"+S("engB.type").toUpperCase()+" · "+S("mod.routes").length+" ROUTES";}
   else{noteNameEl.textContent="—";noteInfoEl.textContent=running?"READY — PLAY A KEY":"TAP START AUDIO — SEQUENCER ROLLS IMMEDIATELY";}}
-function updateStatus(){const running=actx&&actx.state==="running";
+function updateStatus(){
+  if(IS_JUCE_PLUGIN){
+    statusChip.classList.add("running");statusChip.classList.remove("err");
+    statusText.textContent="PLUGIN · C++ DSP";
+    powerBtn.classList.add("running");powerLabel.textContent="DAW AUDIO";
+    powerBtn.disabled=true;
+    if(meterVoices===0)refreshNoteInfo();
+    return;
+  }
+  const running=actx&&actx.state==="running";
   statusChip.classList.toggle("running",!!running&&!dspFailed);statusChip.classList.toggle("err",dspFailed);
   statusText.textContent=dspFailed?"DSP ERROR":running?"RUNNING":"SUSPENDED";
   powerBtn.classList.toggle("running",!!running);powerLabel.textContent=!actx?"START AUDIO":running?"SUSPEND":"RESUME";
@@ -2928,6 +3037,7 @@ function getDrumNoise(){
   return drumNoiseBuf;
 }
 function trigDrum(id,t){
+  if(IS_JUCE_PLUGIN){if(drumVol>0.001)juceCall("triggerDrum",id,drumVol);return;}
   if(!actx||!masterGain||drumVol<=0.001)return;
   const dest=drumBus||masterGain,v=drumVol;
   if(id==="kick"){
@@ -2983,7 +3093,7 @@ function bindDrums(){
   buildDrumGrid();
   const sw=$("drumOn");
   sw.addEventListener("click",()=>{drumOn=!drumOn;sw.setAttribute("aria-checked",String(drumOn));if(drumOn)ensureAudio();toast(drumOn?"DRUMS ON":"DRUMS OFF",drumOn?undefined:"warn");});
-  $("drumVol").addEventListener("input",e=>{drumVol=+e.target.value;});
+  $("drumVol").addEventListener("input",e=>{drumVol=+e.target.value;if(IS_JUCE_PLUGIN)juceCall("setParam","drumLevel",drumVol);});
   $("drumRand").addEventListener("click",()=>{
     DRUMS.forEach(d=>{
       for(let s=0;s<16;s++){
@@ -3268,7 +3378,7 @@ function applyTuningToWorklet(){
   const presetObj = TUNING_PRESETS[t.preset];
   const cents = (t.preset === "custom" && Array.isArray(t.cents)) ? t.cents : (presetObj ? presetObj.cents : null);
   const table = (t.preset === "12tet" || !cents) ? null : buildTuningTable(cents, t.a4 || 440, S("scale.root") ?? 9);
-  post({ type: "tuning", table });
+  if (IS_JUCE_PLUGIN) { juceCall("setTuning", table ? Array.from(table) : null); } else { post({ type: "tuning", table }); }
   const badge = $("tuningBadge"), info = $("tuningInfo");
   if(badge) badge.textContent = (t.name || t.preset || "12-TET").toUpperCase().slice(0,18);
   if(info) info.textContent = cents ? (cents.length + " steps/per · " + (t.a4||440) + "Hz") : "12 steps/oct";
@@ -3941,17 +4051,31 @@ function init(){
   safe("tap",bindTapTempo);
   safe("drums",bindDrums);
   safe("midiio",bindMidiIO);
-  safe("sharedhash",loadSharedHash);
+  if(!IS_JUCE_PLUGIN)safe("sharedhash",loadSharedHash);
   safe("tuningui",bindTuningUI);
   safe("midilearn",bindMidiLearnAndOut);
   safe("customwt",bindCustomWavetable);
   safe("morphbar",bindMorphBar);
   safe("songmode",bindSongMode);
   safe("xypad",bindXYPad);
-  safe("pwa",registerPWA);
+  if(!IS_JUCE_PLUGIN)safe("pwa",registerPWA);
   safe("viz",()=>{drawEngBViz();drawFiltViz();});
   store.subscribe("*",path=>{if(path==="*"||path.startsWith("engB"))safe("ebviz",drawEngBViz);if(path==="*"||path.startsWith("filter")||path==="froute")safe("fviz",drawFiltViz);});
-  safe("sync",()=>store.replace(clone(store.state)));
+  safe("sync",()=>{
+    if(IS_JUCE_PLUGIN){
+      audioReady=true;
+      juceCall("requestFullState").then(st=>{
+        if(st) applyHostParamUpdates(st);
+        const info=document.getElementById("engineInfo");
+        if(info) info.innerHTML="DSP: <b>C++ APVTS</b> · " + CHROMA_PARAM_DEFS.length + " PARAMS · LFO/CHORUS/REVERB";
+      });
+      // Push local UI visual sync without sending defaults back to host
+      _chromaFromHostDepth++;
+      try{ store.replace(clone(store.state)); } finally { _chromaFromHostDepth--; }
+    } else {
+      store.replace(clone(store.state));
+    }
+  });
   safe("voiceui",updateVoiceUI);safe("status",updateStatus);safe("mute",updateMuteUI);safe("arpind",updateArpInd);
   safe("seqtrans",updateSeqTransport);safe("scope",resizeScope);
   if(typeof ResizeObserver==="function")new ResizeObserver(()=>safe("resize",resizeScope)).observe(screenEl);

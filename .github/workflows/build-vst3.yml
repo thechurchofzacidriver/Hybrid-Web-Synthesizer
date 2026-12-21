@@ -6,8 +6,24 @@ on:
   workflow_dispatch:
 
 jobs:
+  verify-params:
+    name: Verify params.json sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Regenerate & check params diff
+        run: |
+          python3 scripts/gen_params.py
+          python3 scripts/test_params_parity.py
+          node scripts/test_bridge_smoke.js
+          git diff --exit-code Source/GeneratedParams.h web/index.html index.html || (echo "::error::Generated files are out of sync with params.json. Run: python3 scripts/gen_params.py" && exit 1)
+
   build:
     name: Build (${{ matrix.os }})
+    needs: verify-params
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -38,12 +54,48 @@ jobs:
         shell: bash
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DJUCE_WEBVIEW2_PACKAGE_LOCATION="${GITHUB_WORKSPACE}/webview2pkg"
 
-      - name: Configure CMake
-        if: runner.os != 'Windows'
+      - name: Configure CMake (macOS)
+        if: runner.os == 'macOS'
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Configure CMake (Linux + Parity Renderer)
+        if: runner.os == 'Linux'
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCHROMA_BUILD_TESTS=ON
 
       - name: Build VST3 / AU / Standalone
         run: cmake --build build --config Release --parallel
+
+      - name: Validate VST3 with pluginval (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip" -OutFile pluginval.zip
+          Expand-Archive pluginval.zip -DestinationPath pluginval_bin
+          $vst3 = Get-ChildItem -Path "build/ChromaSynth_artefacts/Release/VST3" -Filter "*.vst3" -Directory | Select-Object -First 1
+          .\pluginval_bin\pluginval.exe --strictness-level 5 --validate-in-process --timeout-ms 60000 $vst3.FullName
+
+      - name: Validate VST3 with pluginval (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          curl -L -o pluginval.zip "https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip"
+          unzip -q pluginval.zip -d pluginval_bin
+          VST3_PATH=$(find build/ChromaSynth_artefacts/Release/VST3 -maxdepth 1 -name "*.vst3" | head -n 1)
+          ./pluginval_bin/pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --timeout-ms 60000 "$VST3_PATH"
+
+      - name: Validate VST3 with pluginval (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          curl -L -o pluginval.zip "https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Linux.zip"
+          unzip -q pluginval.zip -d pluginval_bin
+          chmod +x pluginval_bin/pluginval
+          VST3_PATH=$(find build/ChromaSynth_artefacts/Release/VST3 -maxdepth 1 -name "*.vst3" | head -n 1)
+          xvfb-run -a ./pluginval_bin/pluginval --strictness-level 5 --validate-in-process --timeout-ms 60000 "$VST3_PATH" || ./pluginval_bin/pluginval --strictness-level 5 --validate-in-process --headless --timeout-ms 60000 "$VST3_PATH"
+
+      - name: Run C++ Headless Audio Parity Check (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          ./build/ChromaRenderTest_artefacts/Release/ChromaRenderTest build/cpp_render.wav
+          python3 scripts/test_audio_parity.py build/cpp_render.wav
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v4

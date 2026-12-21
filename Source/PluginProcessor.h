@@ -23,7 +23,7 @@ public:
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return true; }
     bool isMidiEffect() const override { return false; }
-    double getTailLengthSeconds() const override { return 2.0; }
+    double getTailLengthSeconds() const override { return 4.0; }
 
     int getNumPrograms() override { return 1; }
     int getCurrentProgram() override { return 0; }
@@ -44,6 +44,8 @@ public:
     // Note injection from WebView virtual keyboard / MPE Ribbon
     void queueNoteOn (int note, float velocity);
     void queueNoteOff (int note);
+    // Drum kit trigger from WebView UI (0=kick, 1=snare, 2=clap, 3=chat, 4=ohat)
+    void queueDrum (int drumId, float velocity);
 
 private:
     static constexpr int kMaxVoices = 16;
@@ -73,15 +75,22 @@ private:
         float velocity = 0.0f;
         uint64_t age = 0;
 
+        // Per-voice glide / portamento
+        float logFreq = 0.0f;
+        float targetLogFreq = 0.0f;
+
         // Engine A: 6-Operator FM
         std::array<FMOp, 6> ops;
         float fmEnv = 0.0f;
 
-        // Engine B: Wavetable & Virtual Analog
+        // Engine B: Wavetable & Virtual Analog (dual-osc unison for stereo width)
         double wtPhase = 0.0;
+        double wtPhase2 = 0.0;
         double vaPhase = 0.0;
+        double vaPhase2 = 0.0;
         double subPhase = 0.0;
         float ebEnv = 0.0f;
+        float ebSide = 0.0f;
 
         // Engine B: 8-Partial Modal Physical Resonator
         std::array<ModalPartial, kNumPartials> partials;
@@ -94,10 +103,13 @@ private:
 
     void buildWavetables();
     float readWavetable (int bank, float pos, double phase) const noexcept;
+    float evalLFO (int wave, double phase) const noexcept;
     float evalFM6 (Voice& v, int algo, float freq, float fmIndex, float fb, float ratioScale, float modEnv) noexcept;
     float evalModal (Voice& v, float freq, int excType, float decay, float geo, float damp, float bright) noexcept;
-    float evalWavetable (Voice& v, float freq, float pos, float morph, float fold) noexcept;
-    float evalAnalog (Voice& v, float freq, float pwm, float subLevel) noexcept;
+    float evalWavetable (Voice& v, float freq, float pos, float morph, float fold, float detuneCents) noexcept;
+    float evalAnalog (Voice& v, float freq, float pwm, float subLevel, float detuneCents) noexcept;
+    void triggerDrum (int drumId, float velocity) noexcept;
+    float renderDrums (float drumLevel) noexcept;
 
     float noteToFreq (int note) const noexcept;
     void triggerNote (int note, float velocity);
@@ -107,6 +119,10 @@ private:
     uint64_t voiceCounter = 0;
     double sr = 44100.0;
     float pitchBendSemis = 0.0f;
+    float lastLogFreq = 0.0f;
+    bool hasLastNote = false;
+    double lfo1Phase = 0.0;
+    bool lfo1RetrigPending = false;
     uint32_t noiseSeed = 0x12345678u;
 
     inline float nextNoise() noexcept
@@ -126,7 +142,24 @@ private:
     juce::CriticalSection uiMidiLock;
     juce::MidiBuffer uiMidiQueue;
 
-    // Stereo ping-pong tape delay
+    // 5-voice synthesized drum kit (matched to CHROMA web drums)
+    struct DrumVoice
+    {
+        bool active = false;
+        int type = 0; // 0=kick, 1=snare, 2=clap, 3=chat, 4=ohat
+        float time = 0.0f;
+        float amp = 0.0f;
+        float vel = 1.0f;
+        double phase = 0.0;
+        float filtState = 0.0f;
+        float filtState2 = 0.0f;
+    };
+    static constexpr int kMaxDrums = 8;
+    std::array<DrumVoice, kMaxDrums> drumVoices;
+
+    // Master FX: Stereo Chorus -> Ping-Pong Tape Delay -> Stereo Reverb
+    juce::dsp::Chorus<float> chorus;
+    juce::dsp::Reverb reverb;
     std::vector<float> delayL, delayR;
     int delayWrite = 0;
 
