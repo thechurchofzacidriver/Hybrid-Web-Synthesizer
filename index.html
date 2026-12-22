@@ -895,7 +895,7 @@ body.is-juce-plugin .plugin-hide { display: none !important; }
           <div class="ctl"><div class="ctl-head"><label>ENGINE A PAN</label><output data-out="engA.pan"></output></div><div class="range-wrap"><input type="range" data-path="engA.pan" data-fmt="pan" min="-1" max="1" step="0.01"></div></div>
           <div class="ctl"><div class="ctl-head"><label>A → FILTER</label></div><div class="seg" data-path="engA.route" data-num="1"><button type="button" data-val="0">F1</button><button type="button" data-val="1">F2</button><button type="button" data-val="2">BOTH</button></div></div>
           <div class="ctl"><div class="ctl-head"><label>GLIDE</label><output data-out="glide"></output></div><div class="range-wrap"><input type="range" data-path="glide" data-fmt="s" min="0" max="0.4" step="0.005"></div></div>
-          <div class="ctl"><div class="ctl-head"><label>OVERSAMPLING</label></div><div class="seg" id="osSeg"><button type="button" data-os="2">2×</button><button type="button" data-os="4">4× HQ</button></div></div>
+          <div class="ctl"><div class="ctl-head"><label>OVERSAMPLING</label></div><div class="seg" id="osSeg"><button type="button" data-os="1" title="Lightest on CPU — for phones and weak laptops">1× LITE</button><button type="button" data-os="2">2×</button><button type="button" data-os="4">4× HQ</button></div></div>
           <p class="engine-info" id="engineInfo">DSP: NOT STARTED</p>
         </div>
       </div>
@@ -1317,7 +1317,8 @@ const S=path=>store.get(path);
 
 /* runtime */
 let actx=null,node=null,fxInput=null,masterGain=null,limiter=null,analyser=null,scopeBuf=null,freqBuf=null,fx=null;
-let audioReady=false,dspFailed=false,muted=false,osMode=2,pedalDown=false,midiAccess=null,midiInited=false,armedSrc=null,activeTag="ALL";
+const _isLowPowerDevice=(typeof navigator!=="undefined"&&(/Mobi|Android|iPad|iPhone|iPod|Surface|Tablet/i.test(navigator.userAgent||"")||(navigator.hardwareConcurrency||8)<=4))||(typeof window!=="undefined"&&window.matchMedia&&window.matchMedia("(pointer: coarse)").matches);
+let audioReady=false,dspFailed=false,muted=false,osMode=_isLowPowerDevice?1:2,pedalDown=false,midiAccess=null,midiInited=false,armedSrc=null,activeTag="ALL";
 const pendingMsgs=[];
 const heldSources=new Map(),heldVel=new Map(),srcNotes=new Map(),sustained=new Set(),keyHeld=new Map(),pointerNotes=new Map(),noteToEl=new Map(),chNote=new Map();
 let lastNote=null,scopeMode="wave",meterVoices=0,meterFuncPh=[0,0,0],routeSeq=100,selStep=0;
@@ -1374,7 +1375,7 @@ function tanh(x){return Math.tanh(x);}
 class FM extends AudioWorkletProcessor{
   constructor(){
     super();
-    this.p=null;this.algos=null;this.os=2;this.srOS=sampleRate*2;
+    this.p=null;this.algos=null;this.os=1;this.srOS=sampleRate;
     this.N=8192;this.tab=new Float32Array(this.N+1);
     for(var i=0;i<=this.N;i++)this.tab[i]=Math.sin(TAU*i/this.N);
     this.buildTables();
@@ -1438,7 +1439,8 @@ class FM extends AudioWorkletProcessor{
           arr[this.TN]=arr[0];this.tables[b][sh][bd]=arr;}}}
   }
   buildDec(){
-    var N=this.os===2?31:63,M=(N-1)/2,fc=0.46/this.os;
+    if(this.os<=1){this.dh=new Float32Array([1]);this.dhistL=new Float32Array(1);this.dhistR=new Float32Array(1);this.dpos=0;this.outL=0;this.outR=0;return;}
+    var N=this.os===2?21:39,M=(N-1)/2,fc=0.46/this.os;
     var h=new Float32Array(N),sum=0;
     for(var n=0;n<N;n++){var x=n-M;var s=x===0?2*fc:Math.sin(TAU*fc*x)/(Math.PI*x);
       var w=0.42-0.5*Math.cos(TAU*n/(N-1))+0.08*Math.cos(2*TAU*n/(N-1));h[n]=s*w;sum+=h[n];}
@@ -1451,7 +1453,7 @@ class FM extends AudioWorkletProcessor{
       for(var k in m.algos){var a=m.algos[k];var srcs=[[],[],[],[],[],[]];
         a.links.forEach(function(l){srcs[l[1]-1].push(l[0]-1);});
         this.algos[k]={car:a.carriers.map(function(c){return c-1;}),fb:a.fb?a.fb-1:-1,srcs:srcs,used:a.used.map(function(u){return u-1;})};}
-      this.setState(m.state);this.setOS(m.os||2);}
+      this.setState(m.state);this.setOS(m.os||1);}
     else if(m.type==='state')this.setState(m.s);
     else if(m.type==='on'){if(m.t)this.enqueue(m);else this.noteOn(m.note,m.vel,false);}
     else if(m.type==='off'){if(m.t)this.enqueue(m);else this.noteOff(m.note);}
@@ -1748,25 +1750,38 @@ class FM extends AudioWorkletProcessor{
     return out;}
   process(inputs,outputs){
     var outL=outputs[0][0],outR=outputs[0][1]||outL;
+    var blockLen=outL.length;
     if(!this.p){outL.fill(0);if(outR!==outL)outR.fill(0);return true;}
     this.drain();
     var t0=this.now(),os=this.os,N=this.dh.length,histL=this.dhistL,histR=this.dhistR,dh=this.dh;
     var any=false,i,k,v;
     for(i=0;i<this.voices.length;i++)if(this.voices[i].on){any=true;break;}
     if(!any){outL.fill(0);if(outR!==outL)outR.fill(0);histL.fill(0);histR.fill(0);this.dpos=0;this.tickGlobal();}
-    else{for(i=0;i<128;i++){
+    else if(os<=1){
+      for(i=0;i<blockLen;i++){
+        if((this.tickCount&7)===0){this.tickGlobal();for(var vi0=0;vi0<this.voices.length;vi0++){v=this.voices[vi0];if(v.on)this.tickVoice(v);}}
+        this.tickCount++;var mL0=0,mR0=0;
+        for(var vj0=0;vj0<this.voices.length;vj0++){v=this.voices[vj0];if(v.on){this.renderSample(v);mL0+=this.outL;mR0+=this.outR;}}
+        var yL0=tanh(mL0*0.65),yR0=tanh(mR0*0.65);
+        if(!isFinite(yL0))yL0=0;if(!isFinite(yR0))yR0=0;
+        yL0=clamp(yL0,-0.98,0.98);yR0=clamp(yR0,-0.98,0.98);
+        outL[i]=yL0;if(outR!==outL)outR[i]=yR0;
+        var a0=Math.max(Math.abs(yL0),Math.abs(yR0));if(a0>this.peak)this.peak=a0;
+      }
+    }
+    else{for(i=0;i<blockLen;i++){
       for(k=0;k<os;k++){
         if((this.tickCount&7)===0){this.tickGlobal();for(var vi=0;vi<this.voices.length;vi++){v=this.voices[vi];if(v.on)this.tickVoice(v);}}
         this.tickCount++;var mL=0,mR=0;
         for(var vj=0;vj<this.voices.length;vj++){v=this.voices[vj];if(v.on){this.renderSample(v);mL+=this.outL;mR+=this.outR;}}
-        histL[this.dpos]=tanh(mL*0.75);histR[this.dpos]=tanh(mR*0.75);this.dpos=(this.dpos+1)%N;}
-      var yL=0,yR=0;for(var n=0;n<N;n++){var w=dh[n],ix=(this.dpos+n)%N;yL+=w*histL[ix];yR+=w*histR[ix];}
+        histL[this.dpos]=tanh(mL*0.65);histR[this.dpos]=tanh(mR*0.65);if(++this.dpos>=N)this.dpos=0;}
+      var yL=0,yR=0,ix=this.dpos;for(var n=0;n<N;n++){var w=dh[n];yL+=w*histL[ix];yR+=w*histR[ix];if(++ix>=N)ix=0;}
       if(!isFinite(yL))yL=0;if(!isFinite(yR))yR=0;
       yL=clamp(yL,-0.98,0.98);yR=clamp(yR,-0.98,0.98);
       outL[i]=yL;if(outR!==outL)outR[i]=yR;
       var a=Math.max(Math.abs(yL),Math.abs(yR));if(a>this.peak)this.peak=a;}}
-    var dtm=this.now()-t0,budget=128/sampleRate*1000;this.cpu=this.cpu*.9+(dtm/budget)*.1;
-    this.frameCount+=128;
+    var dtm=this.now()-t0,budget=blockLen/sampleRate*1000;this.cpu=this.cpu*.9+(dtm/budget)*.1;
+    this.frameCount+=blockLen;
     if(this.frameCount>=2400){this.frameCount=0;var cnt=0,first=null;
       for(i=0;i<this.voices.length;i++){v=this.voices[i];if(v.on&&!v.rel){cnt++;if(!first)first=v;}}
       var mv=new Array(ND);for(i=0;i<ND;i++)mv[i]=this.gmod[i]+(first?first.md[i]:0)+this.seqMod[i];
@@ -4135,7 +4150,7 @@ function init(){
       store.replace(clone(store.state));
     }
   });
-  safe("voiceui",updateVoiceUI);safe("status",updateStatus);safe("mute",updateMuteUI);safe("arpind",updateArpInd);
+  safe("os",syncOS);safe("voiceui",updateVoiceUI);safe("status",updateStatus);safe("mute",updateMuteUI);safe("arpind",updateArpInd);
   safe("seqtrans",updateSeqTransport);safe("scope",resizeScope);
   if(typeof ResizeObserver==="function")new ResizeObserver(()=>safe("resize",resizeScope)).observe(screenEl);
   else window.addEventListener("resize",()=>safe("resize",resizeScope));
