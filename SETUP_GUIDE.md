@@ -1,6 +1,6 @@
-# راهنمای کامل راه‌اندازی و انتشار CHROMA (نسخه وب + VST3 / AU / Standalone)
+# راهنمای کامل راه‌اندازی و انتشار CHROMA (نسخه وب + VST3 / Standalone)
 
-این بسته تمام فایل‌های لازم برای انتشار هم‌زمان **نسخه‌ی وب (GitHub Pages)** و **پلاگین دسکتاپ DAW (VST3 / AU / Standalone)** را در یک مخزن واحد دارد.
+این بسته تمام فایل‌های لازم برای انتشار هم‌زمان **نسخه‌ی وب (GitHub Pages)** و **پلاگین دسکتاپ DAW (VST3 / Standalone)** را در یک مخزن واحد دارد.
 
 ## ۱. فایل‌های آماده برای Push در گیت‌هاب
 - **ریشه‌ی مخزن (برای GitHub Pages):** `index.html`، `manifest.json`، `sw.js`، `og.png`، `README.md`
@@ -13,22 +13,21 @@
    - برو به `Settings → Pages`.
    - منبع را روی `Deploy from a branch` و شاخه‌ی `main` با پوشه‌ی `/ (root)` بگذار و Save کن.
    - نسخه‌ی جدید با **کوک مایکروتونال `.scl`، MIDI Learn، WebMIDI Out، ویرایشگر/ایمپورت Wavetable، مورفینگ پریست A↔B، Song Mode، Stem Rendering (3×)، XY/MPE Pad و PWA** روی آدرس زنده فعال می‌شود!
-3. **برای دریافت فایل‌های VST3 / AU / Standalone:**
+3. **برای دریافت فایل‌های VST3 / Standalone:**
    - برو به تب **Actions** در گیت‌هاب.
-   - Workflow با نام **`Build CHROMA VST3 / AU / Standalone`** خودکار روی **Windows**، **macOS** و **Linux** اجرا می‌شود.
-   - پس از پایان بیلد (تیک سبز)، از بخش **Artifacts** فایل‌های فشرده‌ی هر سیستم‌عامل را دانلود کن.
+   - Workflow با نام **`Build CHROMA VST3 / Standalone`** خودکار روی **Windows** و **Linux** اجرا می‌شود.
+   - پس از پایان بیلد (تیک سبز)، از بخش **Artifacts** فایل ZIP همان سیستم‌عامل را دانلود کن؛ نسخه‌های tagدار با قالب `v*` نیز فایل‌ها را در **GitHub Releases** منتشر می‌کنند.
 
 ## ۳. محل کپی کردن پلاگین در سیستم برای DAWها
 - **Windows (VST3):** `C:\Program Files\Common Files\VST3\`
-- **macOS (VST3):** `/Library/Audio/Plug-Ins/VST3/`
-- **macOS (AU):** `/Library/Audio/Plug-Ins/Components/`
 - **Linux (VST3):** `~/.vst3/`
 
 ---
 
 ## English Quick Start
 - **Web App (GitHub Pages):** Push the root files (`index.html`, `manifest.json`, `sw.js`) and deploy `main / (root)` under **Settings → Pages**.
-- **VST3 / AU / Standalone:** GitHub Actions (`.github/workflows/build-vst3.yml`) builds **Windows**, **macOS**, and **Linux** binaries automatically with **JUCE 8.0.4** (6-op FM with all 12 algorithms, 8-partial Modal resonator, dual-bank Wavetable with morph & wavefold, PolyBLEP Analog, SVF LP/BP/HP filter, Stereo Tape Delay, microtonal `.scl` tuning table bridge, and WebView UI).
+- **VST3 / Standalone:** GitHub Actions (`.github/workflows/build-vst3.yml`) builds **Windows** and **Linux** binaries automatically with **JUCE 8.0.4** (6-op FM with all 12 algorithms, 8-partial Modal resonator, dual-bank Wavetable with morph & wavefold, PolyBLEP Analog, SVF LP/BP/HP filter, Stereo Tape Delay, microtonal `.scl` tuning table bridge, and WebView UI).
+- The Windows and Linux ZIPs are attached automatically to GitHub Releases for tags matching `v*`.
 - **Local CMake Build:**
   ```bash
   cmake -B build -DCMAKE_BUILD_TYPE=Release

@@ -11,7 +11,7 @@ This repository has two parts, each under its own license. Full texts are in /LI
    holder: open an issue or contact via GitHub @thechurchofzacidriver.
    Required Notice: Copyright (c) 2026 thechurchofzacidriver (https://github.com/thechurchofzacidriver)
 
-2) Plugin (VST3 / AU / Standalone) — Source/, CMakeLists.txt, .github/, web/
+2) Plugin (VST3 / Standalone) — Source/, CMakeLists.txt, .github/, web/
    GNU Affero General Public License v3.0 or later  (LICENSES/AGPL-3.0-or-later.txt)
    The plugin is built on JUCE 8, which is available under AGPLv3 or a paid/Starter
    JUCE licence. Distributing the plugin binaries under AGPLv3 is therefore the

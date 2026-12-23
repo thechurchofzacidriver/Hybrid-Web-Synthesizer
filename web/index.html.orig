@@ -713,7 +713,7 @@ body.midi-learning input[type="range"][data-path].learning-target{outline:2px so
 .btn.stems{border-color:rgba(45,212,191,.5);color:#5eead4;background:rgba(45,212,191,.1)}
 .btn.stems:hover{background:rgba(45,212,191,.22);color:#fff}
 
-/* Hide web-only controls when running inside the JUCE VST3/AU/Standalone plugin */
+/* Hide web-only controls when running inside the JUCE VST3/Standalone plugin */
 body.is-juce-plugin .plugin-hide { display: none !important; }
 </style>
 <link rel="manifest" href="manifest.json">
