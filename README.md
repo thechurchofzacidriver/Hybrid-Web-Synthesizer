@@ -78,6 +78,19 @@ A zero-dependency, single-file browser synthesizer inspired by modern hybrid wav
 - **Windows:** copy `CHROMA Hybrid Synth.vst3` to `C:\Program Files\Common Files\VST3\`, then rescan in your DAW.
 - **User guide / راهنمای کاربر:** [in-app guide](guide.html) · [فارسی](docs/USER_GUIDE.fa.md) · [English](docs/USER_GUIDE.en.md)
 
+### Latest release
+
+[GitHub Release v0.1.0](https://github.com/thechurchofzacidriver/Hybrid-Web-Synthesizer/releases/tag/v0.1.0) includes:
+
+- [Windows VST3 ZIP](https://github.com/thechurchofzacidriver/Hybrid-Web-Synthesizer/releases/download/v0.1.0/Hybrid-Web-Synthesizer-VST3-Windows.zip)
+- [Linux VST3 ZIP](https://github.com/thechurchofzacidriver/Hybrid-Web-Synthesizer/releases/download/v0.1.0/Hybrid-Web-Synthesizer-VST3-Linux.zip)
+
+### Release process
+
+1. Create a new version tag (for example, `v0.1.1`) on the commit to release.
+2. Push the tag with `git push origin v0.1.1`.
+3. The `.github/workflows/release.yml` workflow runs on `v*` tags, builds the Windows and Linux packages, and publishes the ZIPs as a GitHub Release.
+
 ## License / مجوز
 
 - Web app (`index.html` etc.): **PolyForm Noncommercial 1.0.0** — free for noncommercial use; commercial use needs a separate license.
