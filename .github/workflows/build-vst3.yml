@@ -54,6 +54,9 @@ jobs:
             libxinerama-dev libxrandr-dev libxrender-dev \
             libgtk-3-dev libwebkit2gtk-4.1-dev libglu1-mesa-dev mesa-common-dev
 
+      - name: Show CMake version
+        run: cmake --version
+
       - name: Install WebView2 SDK (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -62,11 +65,11 @@ jobs:
       - name: Configure CMake (Windows)
         if: runner.os == 'Windows'
         shell: bash
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DJUCE_WEBVIEW2_PACKAGE_LOCATION="${GITHUB_WORKSPACE}/webview2pkg"
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DJUCE_WEBVIEW2_PACKAGE_LOCATION="${GITHUB_WORKSPACE}/webview2pkg"
 
       - name: Configure CMake (Linux + Parity Renderer)
         if: runner.os == 'Linux'
-        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCHROMA_BUILD_TESTS=ON
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCHROMA_BUILD_TESTS=ON
 
       - name: Build VST3 / Standalone
         run: cmake --build build --config Release --parallel
