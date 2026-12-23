@@ -32,9 +32,8 @@ juce_add_plugin(ChromaSynth
     COPY_PLUGIN_AFTER_BUILD FALSE
     PLUGIN_MANUFACTURER_CODE Chrm
     PLUGIN_CODE Chr1
-    FORMATS VST3 AU Standalone
+    FORMATS VST3 Standalone
     PRODUCT_NAME "CHROMA Hybrid Synth"
-    BUNDLE_ID "com.chromaaudio.chromahybridsynth"
 )
 
 target_sources(ChromaSynth

@@ -1,9 +1,12 @@
-name: Build CHROMA VST3 / AU / Standalone
+name: Build CHROMA VST3 / Standalone
 
 on:
   push:
     branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
   workflow_dispatch:
+  workflow_call:
 
 jobs:
   verify-params:
@@ -28,21 +31,31 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ windows-latest, macos-latest, ubuntu-latest ]
+        os: [ windows-latest, ubuntu-latest ]
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Cache JUCE source
+        uses: actions/cache@v4
+        with:
+          path: build/_deps/juce-src
+          key: ${{ runner.os }}-juce-8.0.4-${{ hashFiles('CMakeLists.txt') }}
 
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
+            build-essential cmake ninja-build zip \
             libasound2-dev libjack-jackd2-dev ladspa-sdk \
             libcurl4-openssl-dev libfreetype6-dev libx11-dev \
             libxcomposite-dev libxcursor-dev libxext-dev \
             libxinerama-dev libxrandr-dev libxrender-dev \
             libgtk-3-dev libwebkit2gtk-4.1-dev libglu1-mesa-dev mesa-common-dev
+
+      - name: Show CMake version
+        run: cmake --version
 
       - name: Install WebView2 SDK (Windows)
         if: runner.os == 'Windows'
@@ -52,17 +65,13 @@ jobs:
       - name: Configure CMake (Windows)
         if: runner.os == 'Windows'
         shell: bash
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DJUCE_WEBVIEW2_PACKAGE_LOCATION="${GITHUB_WORKSPACE}/webview2pkg"
-
-      - name: Configure CMake (macOS)
-        if: runner.os == 'macOS'
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DJUCE_WEBVIEW2_PACKAGE_LOCATION="${GITHUB_WORKSPACE}/webview2pkg"
 
       - name: Configure CMake (Linux + Parity Renderer)
         if: runner.os == 'Linux'
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCHROMA_BUILD_TESTS=ON
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCHROMA_BUILD_TESTS=ON
 
-      - name: Build VST3 / AU / Standalone
+      - name: Build VST3 / Standalone
         run: cmake --build build --config Release --parallel
 
       - name: Validate VST3 with pluginval (Windows)
@@ -73,14 +82,6 @@ jobs:
           Expand-Archive pluginval.zip -DestinationPath pluginval_bin
           $vst3 = Get-ChildItem -Path "build/ChromaSynth_artefacts/Release/VST3" -Filter "*.vst3" -Directory | Select-Object -First 1
           .\pluginval_bin\pluginval.exe --strictness-level 5 --validate-in-process --timeout-ms 60000 $vst3.FullName
-
-      - name: Validate VST3 with pluginval (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          curl -L -o pluginval.zip "https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip"
-          unzip -q pluginval.zip -d pluginval_bin
-          VST3_PATH=$(find build/ChromaSynth_artefacts/Release/VST3 -maxdepth 1 -name "*.vst3" | head -n 1)
-          ./pluginval_bin/pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --timeout-ms 60000 "$VST3_PATH"
 
       - name: Validate VST3 with pluginval (Linux)
         if: runner.os == 'Linux'
@@ -97,12 +98,33 @@ jobs:
           ./build/ChromaRenderTest_artefacts/Release/ChromaRenderTest build/cpp_render.wav
           python3 scripts/test_audio_parity.py build/cpp_render.wav
 
-      - name: Upload Artifacts
+      - name: Package Windows VST3
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vst3 = Get-ChildItem -Path "build/ChromaSynth_artefacts/Release/VST3" -Filter "*.vst3" -Directory | Sort-Object Name | Select-Object -First 1
+          if ($null -eq $vst3) { throw "VST3 bundle not found" }
+          Compress-Archive -Path $vst3.FullName -DestinationPath "$env:GITHUB_WORKSPACE/Hybrid-Web-Synthesizer-VST3-Windows.zip" -Force
+
+      - name: Upload Windows VST3 artifact
+        if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
-          name: CHROMA-Plugin-${{ matrix.os }}
-          path: |
-            build/ChromaSynth_artefacts/Release/VST3/**
-            build/ChromaSynth_artefacts/Release/AU/**
-            build/ChromaSynth_artefacts/Release/Standalone/**
-          if-no-files-found: warn
+          name: Hybrid-Web-Synthesizer-VST3-Windows
+          path: Hybrid-Web-Synthesizer-VST3-Windows.zip
+          if-no-files-found: error
+
+      - name: Package Linux VST3
+        if: runner.os == 'Linux'
+        run: |
+          VST3_DIR="$(find build/ChromaSynth_artefacts/Release/VST3 -maxdepth 1 -type d -name '*.vst3' -print -quit)"
+          test -n "$VST3_DIR" || { echo "::error::VST3 bundle not found"; exit 1; }
+          (cd "$(dirname "$VST3_DIR")" && zip -r -9 "$GITHUB_WORKSPACE/Hybrid-Web-Synthesizer-VST3-Linux.zip" "$(basename "$VST3_DIR")")
+
+      - name: Upload Linux VST3 artifact
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hybrid-Web-Synthesizer-VST3-Linux
+          path: Hybrid-Web-Synthesizer-VST3-Linux.zip
+          if-no-files-found: error

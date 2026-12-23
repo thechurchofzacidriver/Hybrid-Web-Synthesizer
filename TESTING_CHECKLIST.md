@@ -9,7 +9,7 @@ node scripts/test_bridge_smoke.js
 
 ## 2. Automated CI Checks (on `git push`)
 - **`verify-params` job**: confirms `Source/GeneratedParams.h`, `web/index.html`, and `index.html` match `params.json` and runs `test_params_parity.py` + `test_bridge_smoke.js`.
-- **`build` matrix** (`windows-latest`, `macos-latest`, `ubuntu-latest`): builds VST3 / AU / Standalone, runs `pluginval --strictness-level 5`, and runs `ChromaRenderTest` + `scripts/test_audio_parity.py` on Linux.
+- **`build` matrix** (`windows-latest`, `ubuntu-latest`): builds VST3 / Standalone and runs `pluginval --strictness-level 5`; Linux also runs `ChromaRenderTest` + `scripts/test_audio_parity.py`.
 
 ## 3. Manual FL Studio / Windows Verification
 1. Copy `CHROMA Hybrid Synth.vst3` into `C:\Program Files\Common Files\VST3\`.

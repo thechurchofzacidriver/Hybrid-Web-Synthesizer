@@ -1,5 +1,7 @@
 # CHROMA — Hybrid Web Synthesizer
 
+[![Windows and Linux plugin CI](https://github.com/thechurchofzacidriver/Hybrid-Web-Synthesizer/actions/workflows/build-vst3.yml/badge.svg?branch=main)](https://github.com/thechurchofzacidriver/Hybrid-Web-Synthesizer/actions/workflows/build-vst3.yml)
+
 A zero-dependency, single-file browser synthesizer inspired by modern hybrid wavetable synths. Powered by a custom stereo **AudioWorklet** DSP engine with selectable **2× / 4× FIR oversampling**.
 
 ![CHROMA preview](og.png)
@@ -70,10 +72,10 @@ A zero-dependency, single-file browser synthesizer inspired by modern hybrid wav
 
 ## DAW plugin status / وضعیت پلاگین DAW
 
-- **v4 (experimental):** the web UI is wired to the C++ engine through a shared `params.json` (47 parameters), so the plugin's sound comes from the C++ engine and goes through the DAW mixer. CI builds and validates (pluginval) on Windows, macOS and Linux. It has **not yet been verified inside a DAW** — see [`TESTING_CHECKLIST.md`](TESTING_CHECKLIST.md). The web app is still the reference version.
+- **v4 (experimental):** the web UI is wired to the C++ engine through a shared `params.json` (47 parameters), so the plugin's sound comes from the C++ engine and goes through the DAW mixer. CI builds and validates (pluginval) on Windows and Linux. It has **not yet been verified inside a DAW** — see [`TESTING_CHECKLIST.md`](TESTING_CHECKLIST.md). The web app is still the reference version.
 - نسخهٔ DAW آزمایشی است: رابط وب به موتور C++ وصل شده، ولی هنوز داخل DAW به‌طور کامل آزموده نشده است.
+- **VST3 / Standalone:** CI builds Windows and Linux packages; tagged `v*` releases publish platform ZIPs on GitHub Releases.
 - **Windows:** copy `CHROMA Hybrid Synth.vst3` to `C:\Program Files\Common Files\VST3\`, then rescan in your DAW.
-- **macOS (unsigned build):** copy to `/Library/Audio/Plug-Ins/VST3/`, then once run `xattr -cr "/Library/Audio/Plug-Ins/VST3/CHROMA Hybrid Synth.vst3"` (or right-click → Open) to clear Gatekeeper quarantine. macOS/Linux builds are untested.
 - **User guide / راهنمای کاربر:** [in-app guide](guide.html) · [فارسی](docs/USER_GUIDE.fa.md) · [English](docs/USER_GUIDE.en.md)
 
 ## License / مجوز
